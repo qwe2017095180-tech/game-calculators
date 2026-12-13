@@ -165,3 +165,105 @@ test('面板修正和伤害期望按有效暴击率线性加权',()=>{
   near(r.normal*(1-r.hit)+r.critical*r.hit,r.expected);
  }
 });
+function conditional(m,name,on=true,stacks=1,rank=1){
+ const rule=E.rules(m).find(x=>x.name===name);
+ assert.ok(rule,m.id+' · '+name);
+ m.conditions[rule.id]={on,stacks,rank};
+}
+function mixed(){
+ const s=preset();
+ s.team=['十四行诗','柏林以东','牙仙','37'].map(member);
+ return s;
+}
+test('自由组队按增益来源开关，分开处理现实减防和精神减防',()=>{
+ const s=mixed(),berlin=s.team[1],initial=calc(s),spirit=calc(s,3);
+ conditional(berlin,'注意墙外',true,1,3);
+ near(calc(s).defense,450);near(calc(s,3).defense,600);
+ near(calc(s).stats.dmg-initial.stats.dmg,25);
+ near(calc(s,3).stats.dmg-spirit.stats.dmg,25);
+ conditional(berlin,'注意墙外',false);
+ near(calc(s).expected,initial.expected);
+ conditional(s.team[2],'乳牙收藏家·消耗五颗');
+ near(calc(s).stats.cd-initial.stats.cd,15);
+ s.team[2].portrait=5;near(calc(s).stats.cd-initial.stats.cd,25);
+ s.team[2].off=['塑造·5'];near(calc(s).stats.cd-initial.stats.cd,15);
+});
+test('塑造可逐级禁用，保留低阶与未关闭的高阶效果',()=>{
+ const s=mixed(),m=s.team[1];m.portrait=5;
+ near(calc(s,1).skill.mult,800);
+ m.off=['塑造·5'];near(calc(s,1).skill.mult,750);
+ m.off.push('塑造·4','塑造·3');near(calc(s,1).skill.mult,625);
+ m.off.push('塑造·1');near(calc(s,1).skill.mult,550);
+ const a=preset(1);a.team[2].portrait=5;a.team[2].off=['塑造·1'];
+ near(calc(a,2).skill.mult,9620);near(calc(a,2).stats.pen,100);
+});
+test('层数受上限限制，心相切换与增幅正确重算',()=>{
+ const s=mixed(),m=s.team[0];m.cube='跳房子游戏';
+ const init=calc(s).stats.ult;
+ conditional(m,'击败敌人',true,27);
+ near(calc(s).stats.ult-init,16);
+ m.amp=5;
+ near(calc(s).stats.ult-init,4*parseFloat(data.psychubes[m.cube].desc[4].match(/[\d.]+%/)[0]));
+ m.cube='明日亦然';assert.ok(!calc(s).effects.some(e=>e.name==='击败敌人'));
+ m.cube='跳房子游戏';assert.ok(calc(s).effects.some(e=>e.name==='击败敌人'));
+});
+test('手动增益按目标、出手类型、塑造、装备和站位限定生效',()=>{
+ const s=mixed(),a=s.team[2],before=calc(s),other=calc(s,1);
+ const buff={group:'body',name:'加成',values:{dmg:7},target:'target',filter:'ult',on:true,stacks:3};
+ a.added=[buff];near(calc(s).stats.dmg-before.stats.dmg,21);near(calc(s,1).expected,other.expected);
+ buff.target='id/十四行诗';[s.team[1],s.team[0]]=[s.team[0],s.team[1]];
+ near(calc(s,1).stats.dmg-before.stats.dmg,21);
+ buff.filter='mental';near(calc(s,1).expected,before.expected);
+ buff.filter='real';buff.group='portrait';buff.level=3;near(calc(s,1).expected,before.expected);
+ a.portrait=3;near(calc(s,1).stats.dmg-before.stats.dmg,21);
+ a.off=['塑造·3'];near(calc(s,1).expected,before.expected);
+ buff.group='cube';buff.cube=a.cube;near(calc(s,1).stats.dmg-before.stats.dmg,21);
+ a.cube='跳房子游戏';near(calc(s,1).expected,before.expected);
+});
+test('心相叠层跟随成员，初版关闭状态依旧生效',()=>{
+ const s=preset(0),a=s.team[2],base=calc(s);
+ a.off=['心相·食梦者之梦 · 满层'];
+ near(base.stats.cd-calc(s).stats.cd,16);
+ conditional(a,'受到伤害',true,1);
+ near(base.stats.cd-calc(s).stats.cd,12);
+ const b=preset(1);const controls=E.controls(b);
+ assert.deepEqual(controls.filter(c=>c.key==='spent').map(c=>c.owner),[0,1]);
+});
+test('本源、追加与普通伤害分开处理，独立叠层不得重复计算',()=>{
+ const s=mixed(),m=s.team[3];
+ const a=calc(s,3);near(a.targets[0].pure,a.stats.atk*.4*a.factors.crit);
+ conditional(m,'启迪');const b=calc(s,3);near(b.expected-a.expected,a.targets[0].pure);
+ m.added=[{group:'body',name:'固定追加',values:{flat:500},target:'self',filter:'any',on:true,stacks:2}];
+ for(const k of ['normal','expected','critical'])near(calc(s,3)[k]-b[k],1000);
+});
+test('所有条件词条、塑造、档位和增幅均可解析并安全计入',()=>{
+ const s=mixed();
+ function check(m){
+  s.team[0]=m;
+  const seen=new Set();
+  for(const r of E.rules(m)){
+   assert.ok(!seen.has(r.id),m.id+' · '+r.id);seen.add(r.id);
+   m.conditions[r.id]={rank:r.tiers,stacks:r.max,on:true};
+  }
+  for(const row of E.rules(m))for(const [k,n] of Object.entries(row.values)){
+   assert.ok(Object.hasOwn(E.labels,k)&&Number.isFinite(n),m.id+' · '+row.id+' · '+k);
+  }
+  assert.ok(Number.isFinite(calc(s).expected),m.id+' / '+m.cube);
+ }
+ for(const id of Object.keys(data.chars))for(const portrait of [0,5]){
+  const m=member(id);m.portrait=portrait;m.rank=3;check(m);
+ }
+ for(const cube of Object.values(data.psychubes).filter(E.equippable)){
+  for(let amp=1;amp<=Math.max(1,cube.desc.length);amp++)check({...member('十四行诗'),cube:cube.id,amp});
+ }
+});
+test('防御转本源使用增益后的防御并跟随技能阶次和塑造',()=>{
+ const s=mixed();s.team[0]=member('新巴别塔');s.team[1]=member('尼克·波顿');
+ const m=s.team[0];choose(s,0,'旧观念');
+ const base=calc(s).stats.def;near(calc(s).targets[0].pure,base*.8);
+ conditional(s.team[1],'单体增强 · 现实防御',true,1,3);
+ conditional(m,'护主本能',true,5);m.rank=3;m.portrait=2;
+ near(calc(s).targets[0].pure,base*1.6*2.5);
+ m.off=['塑造·2'];near(calc(s).targets[0].pure,base*1.6*2);
+ m.override={mult:200,targets:1,damage:'现实'};near(calc(s).targets[0].pure,0);
+});

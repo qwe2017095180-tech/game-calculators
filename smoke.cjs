@@ -30,22 +30,30 @@ async function run(){
    await pg.goto(url.pathToFileURL(path.resolve(file)).href);
    assert.equal(await shown(),551968);
    await fit('薪血队');await snap('main');
-   await fill('params.blood',7);assert.match(await body(),/千万个春天/);assert.ok(await shown()<551968);
-   await fill('params.blood',48);await action('portrait:5');assert.ok(await shown()>551968);
+   assert.equal(await pg.locator('#editor .tabs button').count(),3);
+   assert.doesNotMatch(await body(),/队伍机制/);
+   await action('tab:2');await fit('合并后的增益面板');await snap('buffs');
+   assert.equal(await pg.locator('.sources button').count(),4);
+   await fill('params.blood',7);assert.ok(await shown()<551968);
+   await fill('params.blood',48);await action('tab:0');await action('portrait:5');assert.ok(await shown()>551968);
    await action('choose:s1');const rank1=await shown();await action('tier:3');assert.ok(await shown()>rank1);
    const rank3=await shown();await field('enemy.count').selectOption('3');assert.ok(Math.abs(await shown()-2*rank3)<=1);
    await action('details');assert.equal(await pg.locator('.target-row').count(),3);await fit('出手明细');await action('close');
    await action('override');await fill('custom.mult',235);await field('custom.damage').selectOption('本源');await action('applyCustom');
    assert.match(await body(),/本源创伤/);await action('override');await action('clearCustom');
    await action('reset');await action('confirmReset');assert.equal(await shown(),551968);
-   await action('tab:3');await fit('条件效果');await action('effect:0');assert.notEqual(await shown(),551968);
-   await action('onAll');assert.equal(await shown(),551968);
+   await action('tab:2');await fit('条件效果');await pg.getByRole('switch',{name:'暖意',exact:true}).click();assert.notEqual(await shown(),551968);
+   await pg.getByRole('switch',{name:'暖意',exact:true}).click();assert.equal(await shown(),551968);
+   await action('source:1');assert.equal(await pg.locator('.chosen').getAttribute('data-name'),'诺谛卡');
+   await fill('params.loss',0);assert.ok(await shown()<551968);
+   await fill('params.loss',50);await action('source:0');await action('fold:personal');
+   await pg.locator('[data-section="personal"] summary').filter({hasText:'生命、防御与减防'}).click();
    await fill('personal.hp',1000);assert.ok(await shown()>551968);
    await action('zero:personal');await action('tab:0');assert.equal(await shown(),551968);
    await action('preset:1');assert.equal(await shown(),2443152);
    await field('amp2').selectOption('5');assert.ok(await shown()>2443152);
-   await fill('params.energy',5);assert.ok(await shown()<2443152);
-   await action('tab:2');await action('move:2:1');
+   await action('tab:2');await fill('params.energy',5);assert.ok(await shown()<2443152);
+   await action('fold:position');await action('move:2:1');
    assert.equal(await field('buffTarget').inputValue(),'3');
    assert.match(await pg.locator('.chosen').getAttribute('data-name'),/双生舞伶/);
    await action('tab:0');await action('gear:cube2');assert.equal(await pg.locator('#collection button').count(),132);
@@ -54,7 +62,7 @@ async function run(){
    assert.match(await body(),/最后的投掷/);
    const twin=await shown();
    await action('preset:2');assert.equal(await shown(),309128);
-   await fill('params.moxie',9);assert.ok(await shown()<309128);
+   await action('tab:2');await fill('params.moxie',9);assert.ok(await shown()<309128);
    await action('mode:1');await action('rotation');await fit('出手编辑');
    for(let j=0;j<4;j++)await fill('rotCount.'+j,j===0?2:0);
    await action('applyRotation');const total=await shown();
@@ -74,7 +82,38 @@ async function run(){
    await action('load:0');assert.equal(await shown(),total);
    await action('swap:1');await fit('更换角色');await snap('pick');
    await pg.fill('#query','苏芙比');await pg.locator('#collection button').first().click();assert.match(await body(),/苏芙比/);
-   await action('tab:1');await fit('技能页');await action('tab:2');await fit('机制页');
+   await action('tab:1');await fit('技能页');await action('tab:2');await fit('自由组队增益');
+   await action('source:1');await action('addBuff:body:');
+   await fit('手动增益弹窗');await pg.fill('#buffName','朋友的加成');await field('newTarget').selectOption('team');
+   const preBuff=await shown();await fill('mod.dmg',20);await action('applyBuff');
+   const boosted=await shown();assert.ok(boosted>preBuff);
+   await action('switchAdded:0');assert.equal(await shown(),preBuff);await action('switchAdded:0');
+   await pg.reload();assert.equal(await shown(),boosted);
+   await action('tab:2');await action('source:1');await action('adjust:0');await action('deleteBuff');
+   assert.equal(await shown(),preBuff);
+   await action('pick:0');await action('mode:0');
+   await action('swap:1');await pg.fill('#query','柏林以东');await pg.locator('#collection button').first().click();
+   await action('pick:0');await action('tab:2');await action('source:1');
+   const unbuffed=await shown();await pg.getByRole('switch',{name:'注意墙外'}).click();assert.ok(await shown()>unbuffed);
+   const low=await shown();await field('rTier.1').selectOption('3');assert.ok(await shown()>low);
+   await action('fold:portrait');await action('setTier:2');await fit('塑造效果');
+   await action('source:0');await action('setTier:5');const tier5=await shown();
+   await pg.getByRole('switch',{name:'5 塑',exact:true}).click();assert.ok(await shown()<tier5);
+   await action('addBuff:portrait:');await fill('mod.atk',100);await field('newLevel').selectOption('2');const beforeManual=await shown();await action('applyBuff');
+   assert.ok(await shown()>beforeManual);await action('setTier:0');await fit('低塑造');
+   await action('tab:0');await action('gear:cube');await pg.fill('#query','跳房子游戏');await pg.locator('#collection button').first().click();
+   await action('tab:2');const init=await shown();await pg.getByRole('switch',{name:'击败敌人'}).click();assert.ok(await shown()>init);
+   const one=await shown();await pg.getByLabel('击败敌人层数').fill('4');await pg.getByLabel('击败敌人层数').blur();assert.ok(await shown()>one);
+   const finalStack=await shown();
+   await action('save');await pg.fill('#saveName','自定义增益');await action('commit');
+   await action('saved');const [customExport]=await Promise.all([pg.waitForEvent('download'),action('export')]);
+   const customData=fs.readFileSync(await customExport.path());await action('close');
+   await action('resetBuffs');await action('confirmBuffs');assert.equal(await pg.getByRole('switch',{name:'击败敌人'}).getAttribute('aria-checked'),'false');
+   await fit('重置增益');
+   await action('saved');await pg.locator('#file').setInputFiles({name:'buffs.json',mimeType:'application/json',buffer:customData});
+   await pg.waitForFunction(()=>document.querySelectorAll('#modal .saved-item').length===4);
+   await action('load:0');assert.equal(await shown(),finalStack);
+   await action('tab:2');assert.equal(await pg.getByLabel('击败敌人层数').inputValue(),'4');
    await action('page:book');await fit('角色图鉴');assert.equal(await pg.locator('#collection button').count(),142);
    await field('filter.element').selectOption('灵');await pg.fill('#query','诺谛卡');await pg.locator('#collection button').first().click();
    assert.match(await pg.locator('.modal-body').innerText(),/神圣之尤伊克/);await fit('图鉴说明');await action('close');
@@ -85,7 +124,7 @@ async function run(){
     await pg.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await pg.waitForSelector('#quick.visible');await action('jump');
     for(const w of [320,360,412,680,820,896,1040,1210]){
      await pg.setViewportSize({width:w,height:890});
-     for(let j=0;j<3;j++){await action('preset:'+j);await fit('宽度 '+w+' 预设 '+j)}
+     for(let j=0;j<3;j++){await action('preset:'+j);await fit('宽度 '+w+' 预设 '+j);await action('tab:2');await fit('增益宽度 '+w+' 预设 '+j)}
     }
    }
    assert.deepEqual(errors,[]);

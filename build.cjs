@@ -20,7 +20,7 @@ fs.writeFileSync('data.js',globals(ref));
 const wallpaper=toURI('watch.webp');
 const css=read('style.css').replaceAll('url(watch.webp)','url('+wallpaper+')');
 const html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
- .replace(/<script src="(data\.js|engine\.js|app\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?globals(inline):read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>');
+ .replace(/<script src="(data\.js|buffs\.js|engine\.js|buff-editor\.js|app\.js)"><\/script>/g,(_,name)=>'<script>\n'+(name==='data.js'?globals(inline):read(name)).replace(/<\/script/gi,'<\\/script')+'\n</script>');
 fs.mkdirSync('dist',{recursive:true});
 fs.writeFileSync('dist/reverse-1999.html',html);
 console.log('Built',Object.keys(base.chars).length,'characters,',Object.keys(base.psychubes).length,'psychubes,',Object.keys(inline).length,'images.');

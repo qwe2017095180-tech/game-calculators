@@ -114,7 +114,7 @@ const colors={'星':'#456673','灵':'#67526d','岩':'#87663f','兽':'#984437','�
 const chars=db.chars,cubes=db.psychubes;
 const elements=['兽','木','星','岩','灵','智'];
 const labels=E.labels;
-const unit=k=>['atk','hp','def','mdef'].includes(k)?'':'%';
+const unit=k=>['atk','hp','def','mdef','flat'].includes(k)?'':'%';
 const fresh=(i=0)=>({state:E.preset(i),slot:i===1?2:0,mode:'single',counts:[1,1,1,1],preset:i});
 let current=read('.current',fresh()),saved=read('.saves',[]),compare=read('.compare',null);
 let drafts=read('.drafts',{});
@@ -159,12 +159,13 @@ function lineup(){
   }).join('')}</section>`;
 }
 function edit(){
-  const tabs=[['ContactRound','角色配置'],['BookOpenText','神秘术'],['Gauge','队伍机制'],['Sparkles','增益效果']];
+  const tabs=[['ContactRound','角色配置'],['BookOpenText','神秘术'],['Sparkles','增益效果']];
   $('#editor').innerHTML=`<div class="tabs">${tabs.map(([ic,s],i)=>btn('tab:'+i,ico(ic,17)+s,tab===i?'active':'')).join('')}</div>
-    <div class="inner" id="tabBody">${[basic,skills,mechanics,buffs][tab]()}</div>`;
+    <div class="inner" id="tabBody">${[basic,skills,buffs][tab]()}</div>`;
 }
 function starsInput(m){
-  return `<div class="row baseinfo"><div class="base-title"><h2>${esc(hero().name)}</h2><small>${hero().rarity>=5?'洞悉 Ⅲ':'洞悉 Ⅱ'} · 满级</small></div><span class="vline"></span><label>塑造</label><div class="souls">${seq(6,0).map(i=>btn('portrait:'+i,i,m.portrait===i?'active':'',i?'塑造 '+i+'　'+cleanStr(hero().portray?.[i-1]||''):'初始塑造',`aria-pressed="${m.portrait===i}"`)).join('')}</div></div>`
+  const c=rawChar(m),act=tab===2?"setTier:":"portrait:";
+  return `<div class="row baseinfo"><div class="base-title"><h2>${esc(c.name)}</h2><small>${c.rarity>=5?'洞悉 Ⅲ':'洞悉 Ⅱ'} · 满级</small></div><span class="vline"></span><label>塑造</label><div class="souls">${seq(6,0).map(i=>btn(act+i,i,m.portrait===i?'active':'',i?'塑造 '+i+'　'+cleanStr(c.portray?.[i-1]||''):'初始塑造',`aria-pressed="${m.portrait===i}"`)).join('')}</div></div>`
 }
 function cubeTags(c){
   if(E.isMaterial(c))return '<p>心相培养材料，仅供图鉴查看。</p>';
@@ -184,14 +185,13 @@ function cubeBlock(m,second=false){
 const skillGlyph=(v,i)=>v.kind==='ult'||v.type?.includes('仪式')?'Sparkles':(/追击|额外|追加/.test(v.type)?'Zap':i===0?'Swords':i===1?'Feather':'WandSparkles');
 function basic(){
   const m=member(),c=hero(),s=selected(m),r=E.calc(state(),current.slot),list=options(m);
-  const lt=E.controls(state());
+
   return `<div class="config">${starsInput(m)}${cubeBlock(m)}${isTwin(m)?cubeBlock(m,true):''}
   ${section('出手技能',btn('tab:1','全部神秘术'+ico('ChevronRight',14),'link'))}
   <div class="cast-picker">${list.map((v,i)=>btn('choose:'+toId(v.id),`<span class="sigil">${ico(skillGlyph(v,i),20)}</span><span><small>${v.id===m.skill&&m.override?'自定义':v.type}</small><strong>${esc(v.name)}</strong></span>`,'cast'+(v.id===s.id?' active':''),v.name,`aria-pressed="${v.id===s.id}"`)).join('')}</div>
   <div class="cast-summary"><span>${esc(r.skill.damage||c.type)}创伤　·　${castSummary(r.skill)}</span>${rankChoice(m,s)}</div>
   ${warnings(r)}
-  ${section('队伍机制',btn('tab:2','调整条件'+ico('ChevronRight',14),'link'))}
-  ${lt.length?`<div class="params-summary">${lt.slice(0,3).map(v=>`<label><span title="${esc(v.desc)}">${esc(v.label)}</span>${paramField(v)}</label>`).join('')}</div>`:'<p>可在增益效果中为队员添加手动修正。</p>'}
+  <div class="jump-buffs">${btn('tab:2',ico('Sparkles',16)+'增益效果'+ico('ChevronRight',15),'link')}<small>当前出手已启用 ${r.effects.filter(e=>e.on).length} 项增益</small></div>
   </div>`;
 }
 function rankChoice(m,s){
@@ -235,38 +235,9 @@ function paramField(v){
   if(min===0&&max===1&&step===1)return btn('param:'+key,`<span>${+x?'开启':'关闭'}</span><i class="toggle ${+x?'on':''}"></i>`,'broken',label,`role="switch" aria-checked="${!!+x}"`);
   return numeric('params.'+key,x,label,min,max,step||1,unit||'');
 }
-function mechanics(){
-  const list=E.controls(state());
-  return `<div class="inner-heading"><h2>${esc(presetLabel())} · 出手条件</h2>${btn('paramsReset',ico('RotateCcw',14)+'恢复预设','link')}</div>
-    <p>数值表示本次出手时的状态。修改后，所有相关队员会一起重算。</p>
-    <div class="row buff-target"><label>单体增益目标</label>${sel('buffTarget',state().buffTarget??0,team().map((m,i)=>[i,(i+1)+' · '+m.id]),'单体增益目标')}</div>
-    <div class="control-list">${list.map(v=>`<div class="row mechanism"><div class="grow"><b>${esc(v.label)}</b><small>${esc(v.desc)}</small></div>${paramField(v)}</div>`).join('')||'<p>当前阵容没有专属调节项，可手动填写个人或全队加成。</p>'}</div>
-    ${section('出战顺序')}<p>左右移动角色可调整站位，单体增益目标会随角色一同移动。</p>
-    ${team().map((m,i)=>`<div class="row order"><small>0${i+1}</small>${img('character',m.id,'avatar')}<b class="grow">${esc(m.id)}</b>${btn('move:'+i+':-1',ico('ChevronLeft'),'minor','向左移动',i===0?'disabled':'')}${btn('move:'+i+':1',ico('ChevronRight'),'minor','向右移动',i===3?'disabled':'')}</div>`).join('')}`
-}
-function statInputs(keys,base){
-  const ctx=base==='extra'?state().extra:member().personal;
-  return `<div class="fields">${keys.map(k=>`<label>${esc(labels[k])}${numeric(base+'.'+k,ctx?.[k]||0,labels[k]+unit(k),-99999,99999,.1,unit(k))}</label>`).join('')}</div>`
-}
 function warnings(r){
   return r.warnings?.length?`<div class="caution">${[...new Set(r.warnings)].map(t=>esc(t)).join('<br>')}</div>`:'';
 }
-function buffs(){
-  const r=E.calc(state(),current.slot);
-  return `<div class="inner-heading"><h2>条件效果</h2>${btn('onAll','全部启用','link')}</div>
-    <p>只列出当前出手会用到的条件效果。对照实战状态开关，常驻面板词条已计入。</p>
-    <div id="effects">${effectRows(r)}</div>
-    ${section('个人面板与共鸣修正',btn('zero:personal','清零','link'))}
-    <p>填入${esc(hero().name)}的共鸣、调频或尚未计入的加成。可输入负值，百分比直接填数值。</p>
-    ${statInputs(Object.keys(labels),'personal')}
-    ${section('全队额外增益',btn('zero:extra','清零','link'))}${statInputs(Object.keys(labels),'extra')}`
-}
-function effectRows(r){
-  return r.effects.map((e,i)=>`<button role="switch" aria-checked="${e.on}" class="effect" data-a="effect:${i}">${img('character',team()[e.owner]?.id,'avatar')}<span class="grow"><b>${esc(e.name)}</b><small>${esc(team()[e.owner]?.id||'全队')} · ${esc(e.source)}　${esc(e.desc)}</small></span><i class="toggle ${e.on?'on':''}"></i></button>`).join('')+warnings(r)||'<p>当前没有额外的条件效果。</p>';
-}
-
-
-
 const toId=encodeURIComponent;
 const enemyFields={real:['现实防御',0,99999,1],mental:['精神防御',0,99999,1],critRes:['抗暴率',0,999,.1,'%'],critDef:['暴击防御',0,999,.1,'%'],reduce:['受创减免',-999,999,.1,'%']};
 const damages=['现实','精神','本源'];
@@ -308,7 +279,7 @@ function outputs(live=false){
   $('#stats').innerHTML=stats();
   $('#quick').innerHTML=`${ico('ChartNoAxesColumn',18)}${current.mode==='team'?'队伍合计':esc(hero().name)+' · 期望伤害'}<strong>${n(r.expected)}</strong>${ico('ChevronUp',16)}`;
   if(live&&$('.cast-summary>span'))$('.cast-summary>span').innerHTML=`${esc(r.skill.damage)}创伤　·　${castSummary(r.skill)}`;
-  if(live&&$('#effects'))$('#effects').innerHTML=effectRows(r);
+  if(live&&tab===2)syncBuffLabels();
   updateQuick();
 }
 function details(){
@@ -321,13 +292,13 @@ function details(){
       <p>${v.skill.damage}创伤 · ${v.skill.summary||'主目标倍率 '+dp(v.skill.mult,2)+'%'} · ${v.targets.length} 个目标</p>
       ${v.notes.map(t=>`<p>${esc(t)}</p>`).join('')}
       <div class="factor-grid">${factors.map(([t,x])=>`<div><small>${t}</small><b>${x}</b></div>`).join('')}</div>
-      <div class="target-row"><span>单次命中</span><span>基础值</span><span>固定追加</span><span>期望伤害</span></div>
-      ${v.targets.map((a,j)=>`<div class="target-row"><span>${j?'目标 '+(j+1):'主目标'}</span><b>${n(a.raw)}</b><b>${n(a.fixed)}</b><em>${n(a.expected)}</em></div>`).join('')}
+      <div class="target-row"><span>单次命中</span><span>基础值</span><span>追加期望</span><span>期望伤害</span></div>
+      ${v.targets.map((a,j)=>`<div class="target-row"><span>${j?'目标 '+(j+1):'主目标'}</span><b>${n(a.raw)}</b><b>${n(a.fixed+a.pure)}</b><em>${n(a.expected)}</em></div>`).join('')}
       <details><summary>已计入的条件效果</summary>${v.effects.filter(x=>x.on).map(x=>`<p>${esc(team()[x.owner].id)} · ${esc(x.name)}　${esc(x.desc)}</p>`).join('')||'<p>无</p>'}</details>
       ${warnings(v)}</section>`
   }).join('');
   popup('计算明细',`<div class="row save-preview"><b>${esc(modeName(current))}</b><strong>${n(r.expected)}</strong></div>
-    <p>各段先扣除有效防御并乘技能倍率，得到基础值。将基础值乘以各项倍率，再加固定追加伤害。显示值四舍五入，合计使用未取整值。</p>${content}
+    <p>各段先扣除有效防御并乘技能倍率，得到基础值。将基础值乘以各项倍率，再加固定伤害和附加本源期望。显示值四舍五入，合计使用未取整值。</p>${content}
     <div class="actions">${btn('help','模型说明','ghost')}${btn('close','知道了','gold')}</div>`,'wide');
 }
 function custom(){
@@ -348,10 +319,13 @@ function help(){
  <h3>选择预设，调整本次出手</h3>
  <p>选中角色卡编辑该队员，右上角双箭头可换人。三个预设分别记住上次修改，重置只影响当前预设。可保存方案、导出 JSON 备份，或与初始预设对比。</p>
  ${[['诺谛卡','按薪血消耗估算生祭次数，随机命中均摊到场上敌人。可调整「请勿回头」阶次，开启「影子盛宴」可将其他三人的部分影子行头集中给指定队员。'],['双生舞伶','两张不同心相的面板叠加。术具威力与对应术法或仪式威力加算。交感能量、岩能量、攻击次数分别填写，赫多涅的记录伤害需手填。'],['虚构集','激情决定仪式威力，独白与群像分开结算。梅兰妮默认开启狂想，其他角色使用基础技能。']].map(([t,s],i)=>`<p><em>${presetNames[i]} · ${t}</em>　${s}</p>`).join('')}
+ <h3>手动判断触发条件</h3>
+ <p>本体天赋、塑造和心相分开管理。先选提供增益的队员，按实战切换开关并选择层数或档位。档位与说明中的效果顺序对应，触发条件与互斥状态由你确认。抗暴率和暴击防御降低分别折算为攻击方暴击率与暴击创伤提升。</p>
+ <p>点分类旁的「添加」可以输入额外加成。塑造词条只在等级足够且该塑造开启时生效，心相词条仅随对应心相生效。选择指定角色时，换人不会把加成交给新队员。选择「单体目标」则跟随面板上方的目标设置。</p>
  <h3>计算范围</h3>
- <p>默认使用角色满级基础面板、满级心相、0 塑与增幅 1。预设的部分增益按已触发或满层计算，请在「队伍机制」与「增益效果」中按实战调整。共鸣、调频等请在个人面板中补入。</p>
- <p>队伍合计按指定出手次数相加，未模拟发牌、回合、资源循环、增益持续时间和全部追击。预设成员与配套心相已单独处理部分条件效果，其他角色按可识别的首段基础倍率估算，并匹配部分入场效果和塑造，其他心相仅计基础面板。复杂倍率、特殊塑造与被动需手动校正。</p>
- <p>现实与精神创伤分别扣对应防御。有效防御 = 防御 ×（1 − 减防）×（1 − 穿透）。普通攻击段基础值 =（攻击力或生命换算值 − 有效防御）× 倍率，最低为零。灵感克制乘 1.3。本源段忽略防御与暴击，记录伤害按固定值加算。</p>
+ <p>默认使用角色满级基础面板、满级心相、0 塑与增幅 1。预设的部分增益按已触发或满层计算，请在「增益效果」按来源切换队员。选中辅助不会切换正在测算的角色。共鸣和调频请在对应角色的「个人修正与共鸣」中填写。</p>
+ <p>队伍合计按指定出手次数相加，未模拟发牌、回合、资源循环、增益持续时间和全部追击。预设成员与配套心相已单独处理部分条件效果，其他角色按可识别的首段基础倍率估算，并匹配部分入场效果和塑造，心相面板常驻，条件效果需手动开关。标有「已配置」的塑造仅影响已写入的规则及对应手动加成。复杂追击和未配置的被动可按来源添加，避免与已计入的部分重复。</p>
+ <p>现实与精神创伤分别扣对应防御。有效防御 = 防御 ×（1 − 减防）×（1 − 穿透）。普通攻击段基础值 =（攻击力或生命换算值 − 有效防御）× 倍率，最低为零。灵感克制乘 1.3。本源段默认忽略防御与暴击，37 和爱兹拉的附加本源可暴击。固定追加按每个命中目标加算。</p>
  <p>暴击率按暴击技巧 ÷ 30 换算，初始暴击创伤按 130% + 暴击技巧 ÷ 20 换算。两者分别扣除敌方抗暴率、暴击防御。有效暴击率限制在 0 至 100%。</p>
  <h3>资料与素材</h3>
  <p>${link('https://uttu.merui.net/profiles/','UTTU 角色')} · ${link('https://uttu.merui.net/psychubes/','心相')} · ${link('https://wiki.biligame.com/reverse1999/角色图鉴','BWiki 图鉴')} · ${link('https://github.com/myssal/Reverse-1999-CN-Asset','素材库')} · ${link('https://www.taptap.cn/moment/472076228841439859','伤害公式')} · ${link('https://reverse1999.fandom.com/wiki/Critical_Technique','暴击技巧')}</p>
@@ -444,7 +418,7 @@ function cleanConfig(value){
    if(options(z).some(a=>a.id===m.skill))z.skill=m.skill;
    if(m.override)z.override={damage:damages.includes(m.override.damage)?m.override.damage:rawChar(m).type,targets:m.override.targets===99?99:int(m.override.targets,1,5),mult:number(m.override.mult,0,999999)};
    z.off=m.off.filter(k=>typeof k==='string'&&k.length<200).slice(0,100);
-   stat(m.personal,z.personal);return z;
+   cleanBuffs(m,z);stat(m.personal,z.personal);return z;
  });
  o.buffTarget=int(t.buffTarget,0,3);
  for(const {key,min,max} of allControls)o.params[key]=int(t.params[key]??o.params[key],min,max);
@@ -472,9 +446,13 @@ function exportSaved(){
 function applyInputs(input){
  const [base,key]=input.dataset.k.split('.');
  const v=numberIn(input);
- if(base==='personal')member().personal[key]=v;
+ if(base==='personal')sourceMember().personal[key]=v;
+ else if(base==='rStack'){
+   const m=sourceMember(),row=E.rules(m)[+key];ruleConfig(m,row).stacks=v;
+ }
  else if(['enemy','params','extra'].includes(base))state()[base][key]=v;
  else return;
+ if(base==='params')for(const other of $$('input[data-k]'))if(other!==input&&other.dataset.k===input.dataset.k)other.value=v;
  saveCurrent();outputs(true);
 }
 document.addEventListener('input',e=>{
@@ -491,6 +469,9 @@ document.addEventListener('change',e=>{
  switch(base){
   case 'amp':case 'amp2':member()[base]=+value;break;
   case 'buffTarget':state().buffTarget=+value;break;
+  case 'rTier':{
+   const m=sourceMember(),row=E.rules(m)[+key];ruleConfig(m,row).rank=+value;break;
+  }
   case 'enemy':state().enemy[key]=key==='afflatus'?value:+value;break;
   case 'filter':browse[key]=value;collection();return;
   case 'compare':compare=value;storeLocal('.compare',compare);renderCompare();return;
@@ -507,11 +488,11 @@ document.addEventListener('click',e=>{
   case 'close':closeModal();return;
   case 'jump':$('#damage').scrollIntoView();return;
   case 'page':page(x);return;
-  case 'tab':tab=i;edit();return;
+  case 'tab':tab=i;sourceIndex=current.slot;edit();return;
   case 'preset':changePreset(i);return;
   case 'reset':popup('重置'+presetNames[current.preset],`<p>将当前预设的阵容、出手和敌方条件恢复到初始值，已保存的方案会保留。</p>${actions('重置','confirmReset')}`);return;
   case 'confirmReset':closeModal();changePreset(current.preset,true);return;
-  case 'pick':current.slot=i;break;
+  case 'pick':sourceIndex=current.slot=i;break;
   case 'swap':pick('char',i);return;
   case 'gear':pick('cube',x);return;
   case 'book':browse={type:x,q:'',element:'',rarity:''};renderBook();return;
@@ -530,20 +511,14 @@ document.addEventListener('click',e=>{
   case 'mode':current.mode=i?'team':'single';break;
   case 'param':t.params[x]=1-t.params[x];break;
   case 'enemyReset':t.enemy=E.preset(current.preset).enemy;break;
-  case 'paramsReset':t.params=E.preset(current.preset).params;break;
+
   case 'move':{
     const j=i+Number(y);
     if(j<0||j>3)return;
     for(const arr of [team(),current.counts])[arr[i],arr[j]]=[arr[j],arr[i]];
     const move=k=>k===i?j:k===j?i:k;
-    current.slot=move(current.slot);t.buffTarget=move(t.buffTarget);break;
+    sourceIndex=move(sourceIndex);current.slot=move(current.slot);t.buffTarget=move(t.buffTarget);break;
   }
-  case 'effect':{
-    const f=E.calc(t,current.slot).effects[i],a=team()[f.owner];
-    a.off=f.on?[...a.off,f.id]:a.off.filter(id=>id!==f.id);break;
-  }
-  case 'zero':for(const k in labels)(x==='personal'?m.personal:t.extra)[k]=0;break;
-  case 'onAll':for(const f of E.calc(t,current.slot).effects){const a=team()[f.owner];a.off=a.off.filter(id=>id!==f.id)}break;
   case 'details':details();return;
   case 'override':custom();return;
   case 'clearCustom':m.override=null;closeModal();break;
@@ -565,12 +540,16 @@ document.addEventListener('click',e=>{
   case 'load':drafts[current.preset]=clone(current);storeLocal('.drafts',drafts);current=clone(saved[i].config);tab=0;saveCurrent();page('calc');return;
   case 'import':$('#file').click();return;
   case 'export':exportSaved();return;
-  default:return;
+  default:buffAction(a,x,y);return;
  }
  updateAll();
 });
 modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
 try{current=cleanConfig(current)}catch{current=fresh()}
+for(const key of Object.keys(drafts)){
+ try{drafts[key]=cleanConfig(drafts[key])}catch{delete drafts[key]}
+}
+saved=saved.flatMap(item=>{try{return [{...item,config:cleanConfig(item.config)}]}catch{return []}});
 render();
 
 

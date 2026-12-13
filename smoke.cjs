@@ -32,15 +32,20 @@ async function run(){
    {
    await action('page:practice');await fit('手牌');await snap('drill');
    assert.equal(await pg.locator('.drill-card').count(),8);
+   await action('drill:assist');await fill('1_heal',10);await fit('实战修正');await action('drill:applyAssist');
+   await action('drill:config');await fit('生命与开局资源');await action('drill:apply');
    await action('drill:play:3');await action('drill:play:0');
    const drillSum=async()=>Number((await pg.locator('.drill-total').innerText()).replaceAll(',',''));
    const boosted=await drillSum();assert.ok(boosted>0);
    await action('drill:swap:1');assert.ok((await drillSum())<boosted);
    await action('drill:undo');await action('drill:redo');
-   await action('drill:play:0');await action('drill:strike:0');await action('drill:end');
+   await action('drill:play:0');await action('drill:strike:0');
+   await action('drill:search');await fit('搜索范围');await action('drill:run');
+   await pg.waitForSelector('[data-a="drill:use"]');await fit('穷举结果');
+   assert.match(await pg.locator('#searchOutput').innerText(),/已穷举完成/);await action('drill:use');
    await action('drill:move');await action('drill:position:0');await action('drill:position:1');
    await fit('第二回合');
-   await action('drill:extras');await fill('extra0-0',2);await fit('本回合追击');await action('drill:counts');
+   await action('drill:extras');await fill('extra0-0',2);await field('when0-0').selectOption('1');await fit('本回合追击');await action('drill:counts');
    for(let i=0;i<4;i++)await action('drill:end');
    assert.match(await body(),/五回合总伤害/);const final=await drillSum();await fit('五回合战报');assert.equal(await pg.locator('.drill-report tbody tr').count(),4);
    await action('save');await action('commit');await action('saved');await action('load:0');
@@ -77,6 +82,12 @@ async function run(){
    await fill('personal.hp',1000);assert.ok(await shown()>551968);
    await action('zero:personal');await action('tab:0');assert.equal(await shown(),551968);
    await action('preset:1');assert.equal(await shown(),2443152);
+   await action('page:practice');assert.equal(await pg.locator('.drill-card').count(),10);
+   await fit('术具手牌');await action('drill:tools');await field('device1').selectOption('s0');
+   await field('ready1').selectOption('1');await fit('术具流转');await action('drill:setTools');
+   await action('drill:play:3');await action('drill:end');await action('drill:view:0');
+   assert.match(await body(),/雕于躯壳的唱名/);await fit('术具回放');
+   await action('page:calc');
    await field('amp2').selectOption('5');assert.ok(await shown()>2443152);
    await action('tab:2');await fill('params.energy',5);assert.ok(await shown()<2443152);
    await action('fold:position');await action('move:2:1');
@@ -186,5 +197,3 @@ async function run(){
  }finally{await b.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
-
-

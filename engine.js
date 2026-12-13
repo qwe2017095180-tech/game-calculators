@@ -493,11 +493,12 @@ function repeated(x,count,key='expected'){
  const tail=x.postLimit?Math.max(0,count-x.limited):0;
  return (x[key]-events)*(count-tail)+(x.postLimit?.[key]||0)*tail+events;
 }
-function nextRound(state,counts,phase='round'){
+function nextRound(state,counts,phase='round',fired=null){
  const next=JSON.parse(JSON.stringify(state)),q=next.params,lines=[];
  next.team.forEach(B.T.migrate);
  const action=phase==='action',end=phase==='end';
- const all=next.team.map(a=>rules(a).filter(x=>!action||!x.event));
+ const all=next.team.map((a,i)=>rules(a).filter(x=>!action||!x.event).map(x=>
+  end&&fired&&x.event&&!fired.includes(i+':'+x.id)?{...x,on:false}:x));
  const r=(i,name)=>all[i].find(a=>a.name===name);
  const n=a=>a?.on?a.stacks:0;
  const change=(key,value,label,max)=>{
@@ -549,11 +550,11 @@ function nextRound(state,counts,phase='round'){
    }
   }
   if(action)continue;
-  for(const row of all[i])if(row.on&&!m.timers?.[row.id]&&(row.event||['wine','fallen','bloodGain','burn'].includes(row.special)))write(i,row,0);
+  for(const row of all[i])if((row.on||end&&row.event&&m.conditions[row.id]?.on)&&!m.timers?.[row.id]&&(row.event||['wine','fallen','bloodGain','burn'].includes(row.special)))write(i,row,0);
   // 只处理本轮已开启的项目。
   for(const [key,left] of Object.entries(m.timers||{})){
    const row=all[i].find(a=>a.id===key);
-   if(row&&!row.on||!row&&(key.startsWith('本体·')||m.off.includes(key)))continue;
+   if(row&&!row.on&&!(end&&row.event&&m.conditions[key]?.on)||!row&&(key.startsWith('本体·')||m.off.includes(key)))continue;
    const title=row?.name||key;
    if(left>1){
     m.timers[key]=left-1;
@@ -590,5 +591,3 @@ if(typeof window!=='undefined')window.RE=api;
 
 
 })();
-
-

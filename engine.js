@@ -117,6 +117,22 @@ function member(id){
 function preset(i=0){
  return {team:presets[i].map(member),enemy:{count:1,real:600,mental:600,critRes:0,critDef:0,afflatus:'无',reduce:0},params:{...defaults},extra:blank(),buffTarget:i===1?2:0};
 }
+// 新方案以满增益开始，旧方案和基础数值校验继续沿用原始条件。
+function fullMember(m){
+ m.fullBuffs=true;
+ const d=B.T.dream(m);
+ if(d.branch)m.conditions[B.T.dreamKey]={on:true,rank:d.list.indexOf(d.branch)+1,stacks:4};
+ return m;
+}
+function fullPreset(i=0){
+ const state=preset(i);
+ state.team.forEach(fullMember);
+ // 记录伤害不是增益，已损生命 80% 即达到血红之域上限。
+ for(const [,key,,,max] of triggers){
+  if(key!=='record')state.params[key]=key==='loss'?80:max;
+ }
+ return state;
+}
 function equipment(m){return [[m.cube,m.amp],...(m.id==='双生舞伶'&&m.cube2&&m.cube2!==m.cube?[[m.cube2,m.amp2]]:[])]}
 function hasStats(a){return !!a&&Number.isFinite(a.atk)&&Number.isFinite(a.hp)}
 function isMaterial(a){return !!a?.desc?.some(s=>/用于心相印刻|心相增幅材料/.test(s))}
@@ -171,7 +187,7 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  const isFollow=counter||chase||action==='extra'||action==='auto'&&!!event&&!periodic&&!improv&&!insight;
  const single=s.targets===1;
  const isSpecial=(!event||event.cast)&&/主格特殊咒语/.test(s.desc||'');
- const segment={isFollow,counter,chase,insight,poison,improv,single,isSpecial,periodic};
+ const segment={count,isFollow,counter,chase,insight,poison,improv,single,isSpecial,periodic};
  const ignored=[];
  let forcedAffinity=0,allyAffinity=0,extraMain=0,guaranteed=!!event?.guarantee&&event.guarantee===s.rank;
  const S=team.map(a=>panel(a)),v=S[index];
@@ -192,6 +208,9 @@ function calc(state,index=0,event=null,mainOrdinal=1){
      }
      if(row.special==='paradox'&&s.id==='insight37'){stable=Math.max(stable,has(a,5)?.8:has(a,2)?.6:.4);continue}
      if(row.event){if(!event&&mainOrdinal===1&&owner===index)pending.push(row);continue}
+     if(row.name==='不足三名敌人·缺少人数'&&count===2&&row.stacks===2){
+      row.stacks=1;row.values.multBonus/=2;
+     }
      if(row.id&&B.restricted(row,segment)){
       if(B.applies(row,state,owner,index,s,db))ignored.push({owner,name:row.name,source:row.cube||'角色'});
       continue;
@@ -655,7 +674,7 @@ function perEnemy(x,count=1){
  }
  return out;
 }
-const api={ratioAt,parts,perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
+const api={fullMember,fullPreset,ratioAt,parts,perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.RE=api;
 

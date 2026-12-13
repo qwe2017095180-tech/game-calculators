@@ -893,7 +893,10 @@ function rules(m,db){
   const cfg=m.conditions?.[id]||(prior?.on?{...prior,rank:m.rank}:{}),base={...def.stats};
   for(const [p,d] of Object.entries(def.portraits||{}))if(has(m,+p))Object.assign(base,d);
   const tiers=Math.max(def.options?.length||1,...Object.values(base).map(x=>Array.isArray(x)?x.length:1));
-  const rank=limit(def.byRank?m.rank:cfg.rank,tiers);
+  // 99、999 是自由输入的保护上限，不能视作游戏里的叠层上限。
+  const full=m.fullBuffs&&!def.event&&![99,999].includes(def.max)&&
+   !['光晕·回合末结算','砍创·基础结算','毒咒·基础结算'].includes(def.name);
+  const rank=limit(def.byRank?m.rank:(cfg.rank??(full?tiers:1)),tiers);
   let max=def.max||1;
   if(def.cap&&has(m,def.cap[0]))max=def.cap[1];
   if(m.id==='贝丽尔'&&def.name.startsWith('光晕')&&has(m,5))max=40;
@@ -901,7 +904,7 @@ function rules(m,db){
   if(m.id==='露西'&&def.name==='数据迭代'&&has(m,5))max=6;
   if(m.id==='小瑞安侬'&&def.filter==='s4'&&has(m,5))max=10;
   if(def.special==='mainCrit'&&T.dream(m).branch?.id===307202&&T.dream(m).stage>=4)return;
-  const stacks=def.fixed||limit(cfg.stacks??(def.legacy?max:1),max),values={};
+  const stacks=def.fixed||limit(cfg.stacks??(def.legacy||full?max:1),max),values={};
   for(const [key,v] of Object.entries(base)){
    const raw=Array.isArray(v)?v[rank-1]:v;
    let value=cube?percentages[raw]:raw;
@@ -941,7 +944,7 @@ function rules(m,db){
   if(def.name==='心相暴击率翻倍')values.crit=db.psychubes[m.cube].stat==='暴击率'?db.psychubes[m.cube].value:0;
   rows.push({id,cube,event:def.event,level:def.level,boost:(def.boost||0)*stacks,shareHP:def.shareHP,sumLife:def.sumLife,poisonAtk:def.poisonAtk,special:def.special,options:def.options,hint:def.hint,byRank:def.byRank,group:def.group||(cube?'cube':'body'),name:def.name,target:def.target||'self',filter:def.filter||'any',
     intrinsic:def.special==='clay'||def.special==='mercury'||['强权 · 附加本源','雷鸣引擎或极限速度','移情 · 附加本源','致命小调 · 目标生命低于 50%','往日怀表 · 削弱、异常或控制','灵犀 · 黑莓唤回术'].includes(def.name)||def.name==="请进、请进·中毒个数"||def.name==="仪式·附加本源"||['咒语附加本源','附加本源','旧观念 · 防御转本源','獠牙伙伴 · 反击一次'].includes(def.name),
-    levels:Object.keys(def.portraits||{}).map(Number),blocked,on:!blocked&&(cfg.on??(def.legacy?def.enabled&&!m.off?.includes(id):!!def.enabled)),values,rank,tiers,max,stacks});
+    levels:Object.keys(def.portraits||{}).map(Number),blocked,on:!blocked&&(cfg.on??(def.legacy?def.enabled&&!m.off?.includes(id):!!def.enabled||!!full)),values,rank,tiers,max,stacks});
  }
  for(const def of body[m.id]||[])push(def);
  if(m.id==='红弩箭'&&db.psychubes[m.cube].stat==='暴击率')push({name:'心相暴击率翻倍',stats:{crit:0},enabled:true});
@@ -985,9 +988,11 @@ function rules(m,db){
 function restricted(row,segment){
  const {isFollow,counter,chase,insight,poison,improv,single,isSpecial,periodic}=segment;
  const n=row.name;
+ if(n==='不足三名敌人·缺少人数'||n==='电荷制导·目标不足三个')return segment.count>=3;
  if(n.includes('仅中毒')||n==='自身中毒额外加成'||row.poisonAtk)return !poison;
  if(n.includes('仅洞知'))return !insight;
  if(n.includes('仅即兴')||n==='即兴咒语攻击次数'||n==='即兴咒语强化')return !improv;
+ if(n==='血红之域·额外行动'||n==='额外行动追加增伤')return !isFollow;
  if(!row.cube)return false;
  if(['岩灵感反击','反击本源创伤'].includes(n))return !counter;
  if(n==='追击')return !chase;

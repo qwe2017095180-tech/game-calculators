@@ -121,7 +121,7 @@ const chars=db.chars,cubes=db.psychubes;
 const elements=['兽','木','星','岩','灵','智'];
 const labels=E.labels;
 const unit=k=>['atk','hp','def','mdef','flat'].includes(k)?'':'%';
-const fresh=(i=0)=>({state:E.preset(i),slot:i===1?2:0,mode:'single',counts:[1,1,1,1],preset:i});
+const fresh=(i=0)=>({state:E.fullPreset(i),slot:i===1?2:0,mode:'single',counts:[1,1,1,1],preset:i});
 let current=read('.current',fresh()),saved=read('.saves',[]),compare=read('.compare',null);
 let drafts=read('.drafts',{});
 const team=()=>state().team;
@@ -426,6 +426,7 @@ function cleanConfig(value){
  const int=(x,l,h)=>Math.round(number(x,l,h));
  if(!Array.isArray(t.team)||t.team.length!==4||new Set(t.team.map(m=>m.id)).size!==4)throw Error();
  const out=fresh(int(value.preset,0,2)),o=out.state;
+ if(!t.team.some(m=>m?.fullBuffs))o.params=E.preset(out.preset).params;
  out.slot=int(value.slot,0,3);
  if(Array.isArray(value.ledger))out.ledger=value.ledger.map(v=>number(v,0,Number.MAX_SAFE_INTEGER));
  out.mode=value.mode==='team'?'team':'single';
@@ -434,7 +435,7 @@ function cleanConfig(value){
  stat(t.extra,o.extra);
  o.team=t.team.map(m=>{
    if(typeof m.id!=='string'||!Object.hasOwn(chars,m.id))throw Error();
-   const z=E.member(m.id);
+   const z=E.member(m.id);z.fullBuffs=m.fullBuffs===true;
    z.portrait=int(m.portrait,0,5);
    for(const suffix of isTwin(m)?['','2']:['']){
      const id=m['cube'+suffix];
@@ -449,7 +450,7 @@ function cleanConfig(value){
    cleanBuffs(m,z);stat(m.personal,z.personal);return z;
  });
  o.buffTarget=int(t.buffTarget,0,3);
- for(const {key,min,max} of allControls)o.params[key]=int(t.params[key]??o.params[key],min,max);
+ for(const {key,min,max} of [...allControls,...E.controls(o)])o.params[key]=int(t.params[key]??o.params[key],min,max);
  for(const [k,[,l,h,g]] of Object.entries(enemyFields))o.enemy[k]=(g===1?int:number)(t.enemy[k],l,h);
  o.enemy.afflatus=elements.includes(t.enemy.afflatus)?t.enemy.afflatus:'无';
  o.enemy.count=int(t.enemy.count,1,5);
@@ -545,7 +546,7 @@ document.addEventListener('click',e=>{
   case 'show':showItem(x,y);return;
   case 'take':
    if(x==='char'){
-    if(team()[editing].id!==y)team()[editing]=E.member(y);
+    if(team()[editing].id!==y)team()[editing]=E.fullMember(E.member(y));
     current.slot=editing;tab=0;
    }else if(m[editing]!==y){
     m[editing]=y;m[editing==='cube2'?'amp2':'amp']=1;

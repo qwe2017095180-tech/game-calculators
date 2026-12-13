@@ -387,7 +387,7 @@ function extend(m,db,has,push,rows){
  }
  function resize(name,cap,factor){
   const a=find(name),old=a.stacks;
-  a.max=cap;a.stacks=Math.max(1,Math.min(cap,m.conditions[a.id]?.stacks||1));
+  a.max=cap;a.stacks=Math.max(1,Math.min(cap,m.conditions[a.id]?.stacks||(m.fullBuffs?cap:1)));
   for(const k in a.values)a.values[k]*=factor(old,a.stacks);
  }
  if(m.id==='贝丽尔'&&stage>=3)turn('波光粼粼之夜 · 当前余辉',{multBonus:2},999,'s0');
@@ -407,7 +407,7 @@ function extend(m,db,has,push,rows){
   turn('升华 · 涌动电场档位',{multBonus:[.5*base,.7*base,1.2*base]},1,'incant');
  }
  if(id===307701&&stage===4){
-  const r=find('尺度');r.max=55;r.stacks=Math.min(55,Math.max(1,m.conditions[r.id]?.stacks||1));r.values={crit:3*r.stacks,cd:3*r.stacks};
+  const r=find('尺度');r.max=55;r.stacks=Math.min(55,Math.max(1,m.conditions[r.id]?.stacks||(m.fullBuffs?55:1)));r.values={crit:3*r.stacks,cd:3*r.stacks};
  }
  if(id===308701&&stage>=3){
 
@@ -518,7 +518,7 @@ function extend(m,db,has,push,rows){
    const cap=p(5)?5:p(2)?4:3;
    mod('坏齿',{crit:p(5)?13.5:10,cd:p(5)?13.5:10},p(2)?7:5,'team');
    const r=find('即兴咒语·前三次');
-   r.name='乳牙 · 本回合消耗';r.max=5;r.stacks=Math.min(5,m.conditions[r.id]?.stacks||1);
+   r.name='乳牙 · 本回合消耗';r.max=5;r.stacks=Math.min(5,m.conditions[r.id]?.stacks||(m.fullBuffs?5:1));
    r.values.dmg=(p(3)?8:4)*r.stacks;r.special='teeth';r.hint='仅前 '+cap+' 次即兴攻击增伤，启示另计';
    mod('乳牙 · 追加启示',{multBonus:(p(4)?3:2)*15},5,'team','any',{special:'inspire',hint:'按消耗颗数，仅用于未计入累计启示的部分'});
    if(stage>=4)mod('神经痛',{},1,'team','any',{special:'nerve',hint:'前 '+cap+' 次即兴攻击附加 '+(p(5)?50:p(2)?40:30)+'% 稳态本源'});

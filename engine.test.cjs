@@ -532,3 +532,37 @@ test('最后的投掷按出手前激情结算，虚构集沿用独立激情',()=
  s.team[0]=member('虚构集');s.team[0].cube=m.cube;
  assert.ok(!E.controls(s).some(x=>x.key==='throwPassion'));
 });
+test('满增益方案遍历全角色，狂想四阶，独立追击不自动开启',()=>{
+ const T=require('./events'),s=E.fullPreset();
+ for(const id of Object.keys(data.chars)){
+  const m=E.fullMember(member(id)),d=T.dream(m);
+  assert.equal(d.stage,d.branch?4:0,id);
+  assert.equal(m.portrait,0);assert.equal(m.amp,1);
+  for(const r of E.rules(m)){
+   if(r.event){assert.equal(r.on,false,id+' '+r.name);continue}
+   if(r.on&&r.max!==99&&r.max!==999)assert.equal(r.stacks,r.max,id+' '+r.name);
+   if(r.on&&!r.byRank)assert.equal(r.rank,r.tiers,id+' '+r.name);
+   if(r.on&&r.excludes)assert.ok(!E.rules(m).find(o=>o.id===r.excludes).on);
+  }
+  s.team=[m,...preset().team.filter(x=>x.id!==id).slice(0,3)];
+  assert.ok(Number.isFinite(calc(s).expected),id);
+ }
+});
+test('满增益保留用户选择，禁用或降档后不自动补回',()=>{
+ const m=E.fullMember(member('柏林以东'));m.cube='跳房子游戏';
+ const read=name=>E.rules(m).find(r=>r.name===name);
+ assert.equal(read('击败敌人').stacks,4);assert.equal(read('注意墙外').rank,3);
+ conditional(m,'击败敌人',true,2);conditional(m,'注意墙外',false,1,1);
+ assert.equal(read('击败敌人').stacks,2);assert.equal(read('注意墙外').on,false);
+ const T=require('./events'),x=E.fullMember(member('红弩箭'));
+ x.conditions[T.dreamKey]={on:false,rank:2,stacks:2};assert.equal(T.dream(x).stage,0);
+ E.fullMember(x);assert.equal(T.dream(x).stage,4);assert.equal(T.dream(x).branch,T.dream(x).list[1]);
+});
+test('满增益预设不虚构记录伤害，缺少敌人的加成受实际目标数限制',()=>{
+ const s=E.fullPreset();assert.equal(s.params.record,0);assert.equal(s.params.warm,15);
+ assert.equal(s.params.loss,80);assert.equal(s.params.hits,16);
+ s.team=mixed().team;s.team[0]=E.fullMember(member('曲娘'));
+ for(const count of [1,2,3]){
+  s.enemy.count=count;near(calc(s).targets[0].mult,350+(3-count)*100);
+ }
+});

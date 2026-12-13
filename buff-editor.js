@@ -191,7 +191,7 @@ function buffs(){
  const sources=team().map((m,i)=>btn('source:'+i,img('character',m.id,'avatar')+`<span>${esc(m.id)}</span>`,i===sourceIndex?'active':'','查看'+m.id+'提供的增益',`aria-pressed="${i===sourceIndex}"`)).join('');
  return `<div class="buff-panel"><div class="row buff-top"><h2>增益来源</h2><span class="grow"></span>
  ${btn('show:char:'+toId(sourceMember().id),'技能说明'+ico('ChevronRight',14),'link')}
- ${btn('resetBuffs',ico('RotateCcw',14)+'重置增益','link')}</div>
+ ${btn('resetBuffs',ico('RotateCcw',14)+'恢复满增益','link')}</div>
  ${roundSummary()}<div class="sources">${sources}</div>
  <div class="row buff-target"><small>${current.mode==='team'?'队伍合计':'当前出手 · '+esc(hero().name)}</small><label>单体增益目标 ${sel('buffTarget',state().buffTarget,team().map((m,i)=>[i,m.id]),'单体增益目标')}</label></div>
  <div id="buffSections">${buffSections()}</div></div>`;
@@ -271,7 +271,9 @@ function cleanBuffs(src,m){
  const int=(v,max)=>Math.round(num(v,1,max));
  for(const [key,row] of Object.entries(src.conditions||{}).slice(0,200)){
   if(!/^(本体|心相)·/.test(key)||key.length>150||!row||typeof row!=='object')continue;
-  m.conditions[key]={rank:int(row.rank,99),stacks:int(row.stacks,999)};
+  m.conditions[key]={};
+  if(row.rank!=null)m.conditions[key].rank=int(row.rank,99);
+  if(row.stacks!=null)m.conditions[key].stacks=int(row.stacks,999);
   if(typeof row.on==='boolean')m.conditions[key].on=row.on;
   if(row.focus)m.conditions[key].focus=int(row.focus,5);
  }
@@ -336,11 +338,12 @@ function buffAction(act,x,y){
   case 'applyBuff':if(!saveBuff(m))return;break;
   case 'deleteBuff':m.added.splice(editingBuff.index,1);closeModal();break;
   case 'zero':for(const k in labels)(x==='personal'?m.personal:state().extra)[k]=0;break;
-  case 'resetBuffs':popup('重置全队增益',`<p>四人的条件、开关和面板修正将恢复默认，手动添加的词条会保留并关闭。阵容、塑造等级、心相、出手与敌方设置不变。</p>${actions('重置','confirmBuffs')}`);return;
+  case 'resetBuffs':popup('恢复全队满增益',`<p>狂想恢复四阶，有明确上限的增益按满层开启。追击次数和面板修正将重置，手动添加的词条会保留并关闭。阵容、塑造等级、心相、出手与敌方设置不变。</p>${actions('重置','confirmBuffs')}`);return;
   case 'confirmBuffs':{
-   const t=state(),base=E.preset(current.preset);t.params=base.params;t.extra=base.extra;
+   const t=state(),base=E.fullPreset(current.preset);t.params=base.params;t.extra=base.extra;
    for(const a of team()){
-     a.off=[];a.conditions={};a.timers={};a.focus=0;a.action='auto';for(const k in labels)a.personal[k]=0;
+     const branch=a.conditions?.[TurnEffects.dreamKey];
+     a.off=[];a.conditions=branch?{[TurnEffects.dreamKey]:branch}:{};E.fullMember(a);a.timers={};a.focus=0;a.action='auto';for(const k in labels)a.personal[k]=0;
      for(const extra of a.added||[])extra.on=false;
    }
    closeModal();break;

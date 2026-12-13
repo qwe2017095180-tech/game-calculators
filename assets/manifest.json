@@ -1,0 +1,2012 @@
+{
+  "character/37": {
+    "id": "3066",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/306601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/6": {
+    "id": "3079",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/APPLe": {
+    "id": "3028",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/J": {
+    "id": "3094",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/TTT": {
+    "id": "3033",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/X": {
+    "id": "3010",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/《湖边的女人》": {
+    "id": "3136",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/丽莎&路易斯": {
+    "id": "3040",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/乌尔里希": {
+    "id": "3107",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/五色月": {
+    "id": "3038",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/伊戈尔": {
+    "id": "3092",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/伊索尔德": {
+    "id": "3081",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/伊芙琳": {
+    "id": "3160",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/316001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/伽菈波那": {
+    "id": "3070",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/佩施塔": {
+    "id": "3159",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/315901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/先驱者": {
+    "id": "3096",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/兔毛手袋": {
+    "id": "3047",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/冬": {
+    "id": "3013",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/冷周六": {
+    "id": "3116",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/北方哨歌": {
+    "id": "3077",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/十四行诗": {
+    "id": "3023",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/卡卡尼亚": {
+    "id": "3080",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/卡戎": {
+    "id": "3128",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/312801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/卡珊德拉": {
+    "id": "3124",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/312401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/双生舞伶": {
+    "id": "3149",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/314901.png",
+    "crop": {
+      "left": 19,
+      "top": 0,
+      "width": 1169,
+      "height": 846
+    }
+  },
+  "character/可燃点": {
+    "id": "3073",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/吵闹鬼": {
+    "id": "3046",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/告死鸟": {
+    "id": "3132",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/命名日": {
+    "id": "3118",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/和平乌鲁": {
+    "id": "3076",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/哑谜": {
+    "id": "3143",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/314301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/哒哒达利": {
+    "id": "3050",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/喀嚓喀嚓": {
+    "id": "3049",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/嚼嚼松果": {
+    "id": "3115",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/回声谣": {
+    "id": "3145",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/314501.png",
+    "crop": {
+      "left": 508,
+      "top": 0,
+      "width": 666,
+      "height": 590
+    }
+  },
+  "character/图图石子": {
+    "id": "3109",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/坎吉拉": {
+    "id": "3071",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/坦南特": {
+    "id": "3043",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/埃里克": {
+    "id": "3058",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/塞梅尔维斯": {
+    "id": "3088",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/308801.png",
+    "crop": {
+      "left": 36,
+      "top": 0,
+      "width": 590,
+      "height": 573
+    }
+  },
+  "character/夏利": {
+    "id": "3017",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/天使娜娜": {
+    "id": "3100",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/奠基石": {
+    "id": "3140",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/314001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/婴儿蓝": {
+    "id": "3016",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/宽檐帽": {
+    "id": "3106",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/小叶尼塞": {
+    "id": "3082",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/小春雀儿": {
+    "id": "3006",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/300601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/小梅斯梅尔": {
+    "id": "3057",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/小瑞安侬": {
+    "id": "3146",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/314601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/尼克·波顿": {
+    "id": "3005",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/300501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/帕米埃": {
+    "id": "3022",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/库珀花环": {
+    "id": "3117",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/弄臣": {
+    "id": "3012",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/德雷克": {
+    "id": "3158",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/315801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/恐怖通": {
+    "id": "3061",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/306101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/拉拉泉": {
+    "id": "3030",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/拉莫纳": {
+    "id": "3142",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/314201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/挖掘艺术": {
+    "id": "3064",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/306401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/数羊羔": {
+    "id": "3099",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/斯奈德": {
+    "id": "3029",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/斯普特尼克": {
+    "id": "3055",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/新巴别塔": {
+    "id": "3052",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/无名者": {
+    "id": "3147",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/314701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/无线电小姐": {
+    "id": "3027",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/星之眼": {
+    "id": "3034",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/星锑": {
+    "id": "3025",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/曲娘": {
+    "id": "3083",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/未锈铠": {
+    "id": "3007",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/300701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/柏林以东": {
+    "id": "3020",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/格林杜尔": {
+    "id": "3163",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/316301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/梁月": {
+    "id": "3110",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/梅兰妮": {
+    "id": "3062",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/306201.png",
+    "crop": {
+      "left": 150,
+      "top": 0,
+      "width": 585,
+      "height": 575
+    }
+  },
+  "character/槲寄生": {
+    "id": "3003",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/300301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/气球派对": {
+    "id": "3024",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/沙丝绒": {
+    "id": "3075",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/波泽蒂": {
+    "id": "3167",
+    "url": "https://assets.merui.net/handbookheroicon/316701.webp",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/泥鯭的士": {
+    "id": "3039",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/洁西卡": {
+    "id": "3056",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/洋葱头": {
+    "id": "3054",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/洛伦兹蝴蝶": {
+    "id": "3139",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/洛佩拉": {
+    "id": "3102",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/温妮弗雷德": {
+    "id": "3051",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/灰调蓝": {
+    "id": "3135",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/爱丝琳": {
+    "id": "3161",
+    "url": "https://assets.merui.net/headicon_img/316101.webp",
+    "crop": {
+      "left": 393,
+      "top": 139,
+      "width": 670,
+      "height": 670
+    }
+  },
+  "character/爱兹拉": {
+    "id": "3074",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/爱宠": {
+    "id": "3042",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/牙仙": {
+    "id": "3053",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/狩勋女巫红弩箭": {
+    "id": "3155",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/315501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/狼群": {
+    "id": "3015",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/玛丽安娜": {
+    "id": "3126",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/312601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/玛丽莲": {
+    "id": "3011",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/玛尔纱": {
+    "id": "3127",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/312701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/玛蒂尔达": {
+    "id": "3041",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/环状水星": {
+    "id": "3095",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/珐琅眼": {
+    "id": "3144",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/314401.png",
+    "crop": {
+      "left": 76,
+      "top": 0,
+      "width": 710,
+      "height": 633
+    }
+  },
+  "character/白朗姆": {
+    "id": "3101",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/百夫长": {
+    "id": "3032",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/皮克勒斯": {
+    "id": "3063",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/306301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/程和光": {
+    "id": "3137",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/空脑袋": {
+    "id": "3112",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/笃笃骨": {
+    "id": "3104",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/红弩箭": {
+    "id": "3004",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/300401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/红斗篷": {
+    "id": "3026",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/302601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/约翰·提托": {
+    "id": "3036",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/纳西索斯": {
+    "id": "3157",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/315701.png",
+    "crop": {
+      "left": 327,
+      "top": 0,
+      "width": 653,
+      "height": 613
+    }
+  },
+  "character/纸信圈儿": {
+    "id": "3105",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/维拉": {
+    "id": "3087",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/罗蕾莱": {
+    "id": "3091",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/艾吉奥·奥迪托雷": {
+    "id": "3123",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/312301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/芦草结": {
+    "id": "3138",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/芭卡洛儿": {
+    "id": "3108",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/芭妮芭妮": {
+    "id": "3014",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/苏芙比": {
+    "id": "3009",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/300901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/莉拉妮": {
+    "id": "3035",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/莫桑女士": {
+    "id": "3044",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/莫莉德尔": {
+    "id": "3121",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/312101.png",
+    "crop": {
+      "left": 141,
+      "top": 0,
+      "width": 613,
+      "height": 563
+    }
+  },
+  "character/菲林士多": {
+    "id": "3111",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/葛天": {
+    "id": "3084",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/蓝手帕": {
+    "id": "3098",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/虚构集": {
+    "id": "3114",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/311401.png",
+    "crop": {
+      "left": 145,
+      "top": 0,
+      "width": 681,
+      "height": 681
+    }
+  },
+  "character/讣告人": {
+    "id": "3037",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/诺拉": {
+    "id": "3151",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/315101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/诺格青枝": {
+    "id": "3162",
+    "url": "https://assets.merui.net/handbookheroicon/316201.webp",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/诺谛卡": {
+    "id": "3120",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/312001.png",
+    "crop": {
+      "left": 235,
+      "top": 0,
+      "width": 690,
+      "height": 656
+    }
+  },
+  "character/贝丽尔": {
+    "id": "3134",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/313401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/贝蒂": {
+    "id": "3045",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/赫多涅": {
+    "id": "3156",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/315601.png",
+    "crop": {
+      "left": 188,
+      "top": 183,
+      "width": 727,
+      "height": 727
+    }
+  },
+  "character/远旅": {
+    "id": "3048",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/304801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/邓肯先生": {
+    "id": "3103",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/310301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/野树莓": {
+    "id": "3125",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/headicon_img/312501.png",
+    "crop": {
+      "left": 305,
+      "top": 0,
+      "width": 736,
+      "height": 653
+    }
+  },
+  "character/金蜜儿": {
+    "id": "3060",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/306001.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/铅玻璃": {
+    "id": "3031",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/303101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/银装小春雀儿": {
+    "id": "3154",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/315401.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/门": {
+    "id": "3059",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/305901.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/阿利克西欧斯": {
+    "id": "3122",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/312201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/阿夫西维": {
+    "id": "3078",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/阿尔古斯": {
+    "id": "3097",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/309701.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/阿莱夫": {
+    "id": "3113",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/311301.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/雾行者": {
+    "id": "3018",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/301801.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/露西": {
+    "id": "3086",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/308601.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/马库斯": {
+    "id": "3065",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/306501.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/鬃毛沙砾": {
+    "id": "3072",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/307201.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "character/鹭鸶剪": {
+    "id": "3141",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/handbookheroicon/314101.png",
+    "crop": {
+      "left": 0,
+      "top": 28,
+      "width": 312,
+      "height": 312
+    }
+  },
+  "cube/“倒影”所指": {
+    "id": "1444",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1444.png"
+  },
+  "cube/不可诉之轻": {
+    "id": "1531",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1531.png"
+  },
+  "cube/世多别离": {
+    "id": "1445",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1445.png"
+  },
+  "cube/世界多喧闹": {
+    "id": "1566",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1566.png"
+  },
+  "cube/以饰真相": {
+    "id": "1450",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1450.png"
+  },
+  "cube/偷天换日": {
+    "id": "1442",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1442.png"
+  },
+  "cube/光之外的梦": {
+    "id": "1573",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1573.png"
+  },
+  "cube/光影的栖所": {
+    "id": "1574",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1574.png"
+  },
+  "cube/功名尘与土": {
+    "id": "1564",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1564.png"
+  },
+  "cube/勇往直前": {
+    "id": "1421",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1421.png"
+  },
+  "cube/勇敢者赠言": {
+    "id": "1528",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1528.png"
+  },
+  "cube/千万次应验": {
+    "id": "1558",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1558.png"
+  },
+  "cube/午后小憩": {
+    "id": "1407",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1407.png"
+  },
+  "cube/双焦点问答": {
+    "id": "1546",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1546.png"
+  },
+  "cube/另一个故事": {
+    "id": "1524",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1524.png"
+  },
+  "cube/可度量之心": {
+    "id": "1512",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1512.png"
+  },
+  "cube/可食用谜题": {
+    "id": "1581",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1581.png"
+  },
+  "cube/史诗的终点": {
+    "id": "1552",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1552.png"
+  },
+  "cube/向种子呢喃": {
+    "id": "1554",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1554.png"
+  },
+  "cube/启寤Ⅰ": {
+    "id": "1002",
+    "url": "https://assets.merui.net/equipment/icon/1002.webp"
+  },
+  "cube/启寤Ⅱ": {
+    "id": "1003",
+    "url": "https://assets.merui.net/equipment/icon/1003.webp"
+  },
+  "cube/启寤Ⅲ": {
+    "id": "1004",
+    "url": "https://assets.merui.net/equipment/icon/1004.webp"
+  },
+  "cube/启寤Ⅳ": {
+    "id": "1005",
+    "url": "https://assets.merui.net/equipment/icon/1005.webp"
+  },
+  "cube/圣歌应缄默": {
+    "id": "1570",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1570.png"
+  },
+  "cube/在仙境之外": {
+    "id": "1511",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1511.png"
+  },
+  "cube/在四方城外": {
+    "id": "1521",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1521.png"
+  },
+  "cube/夜以继夜": {
+    "id": "1453",
+    "url": "https://assets.merui.net/equipment/icon/1453.webp"
+  },
+  "cube/夜夜亦然": {
+    "id": "1426",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1426.png"
+  },
+  "cube/夜色亵渎者": {
+    "id": "1504",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1504.png"
+  },
+  "cube/大娱乐至上": {
+    "id": "1509",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1509.png"
+  },
+  "cube/天助自助": {
+    "id": "1447",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1447.png"
+  },
+  "cube/天地一悠游": {
+    "id": "1563",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1563.png"
+  },
+  "cube/女佣看见了": {
+    "id": "1533",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1533.png"
+  },
+  "cube/好奇心宝贝": {
+    "id": "1508",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1508.png"
+  },
+  "cube/完满之路": {
+    "id": "1452",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1452.png"
+  },
+  "cube/宣告以弦鸣": {
+    "id": "1575",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1575.png"
+  },
+  "cube/家庭指导员": {
+    "id": "1549",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1549.png"
+  },
+  "cube/宿命之向背": {
+    "id": "1578",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1578.png"
+  },
+  "cube/寻入夜深处": {
+    "id": "1534",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1534.png"
+  },
+  "cube/崇奉": {
+    "id": "1307",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1307.png"
+  },
+  "cube/崭新一页": {
+    "id": "1423",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1423.png"
+  },
+  "cube/归乡哀悼词": {
+    "id": "1553",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1553.png"
+  },
+  "cube/当下之喜": {
+    "id": "1451",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1451.png"
+  },
+  "cube/形影相随": {
+    "id": "1428",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1428.png"
+  },
+  "cube/微渺的愿景": {
+    "id": "1535",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1535.png"
+  },
+  "cube/心音墓志铭": {
+    "id": "1548",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1548.png"
+  },
+  "cube/心驰神往": {
+    "id": "1401",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1401.png"
+  },
+  "cube/必要的记录": {
+    "id": "1510",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1510.png"
+  },
+  "cube/怅然": {
+    "id": "1203",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1203.png"
+  },
+  "cube/思维一激灵": {
+    "id": "1550",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1550.png"
+  },
+  "cube/惊魂拍档": {
+    "id": "1438",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1438.png"
+  },
+  "cube/惶然的贝壳": {
+    "id": "1541",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1541.png"
+  },
+  "cube/成长阵痛": {
+    "id": "1448",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1448.png"
+  },
+  "cube/我心如赤焰": {
+    "id": "1561",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1561.png"
+  },
+  "cube/拢于心潮间": {
+    "id": "1576",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1576.png"
+  },
+  "cube/拾级所至": {
+    "id": "1454",
+    "url": "https://assets.merui.net/equipment/icon/1454.webp"
+  },
+  "cube/振翅一瞬间": {
+    "id": "1565",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1565.png"
+  },
+  "cube/掌声如雷鸣": {
+    "id": "1507",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1507.png"
+  },
+  "cube/掠影": {
+    "id": "1006",
+    "url": "https://assets.merui.net/equipment/icon/1006.webp"
+  },
+  "cube/收到请回答": {
+    "id": "1542",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1542.png"
+  },
+  "cube/故尝试证明": {
+    "id": "1526",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1526.png"
+  },
+  "cube/敲响这窄门": {
+    "id": "1523",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1523.png"
+  },
+  "cube/新旧歌谣": {
+    "id": "1440",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1440.png"
+  },
+  "cube/无事听风": {
+    "id": "1446",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1446.png"
+  },
+  "cube/无人问津": {
+    "id": "1433",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1433.png"
+  },
+  "cube/无声注视": {
+    "id": "1427",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1427.png"
+  },
+  "cube/无意识梦魇": {
+    "id": "1560",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1560.png"
+  },
+  "cube/无束无拘": {
+    "id": "1404",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1404.png"
+  },
+  "cube/无韵律跳步": {
+    "id": "1538",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1538.png"
+  },
+  "cube/无餍": {
+    "id": "1308",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1308.png"
+  },
+  "cube/明日亦然": {
+    "id": "1402",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1402.png"
+  },
+  "cube/春日轻步至": {
+    "id": "1547",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1547.png"
+  },
+  "cube/昨日往事": {
+    "id": "1424",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1424.png"
+  },
+  "cube/昨日雨声轻": {
+    "id": "1568",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1568.png"
+  },
+  "cube/暂别旧夜": {
+    "id": "1449",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1449.png"
+  },
+  "cube/最后的投掷": {
+    "id": "1544",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1544.png"
+  },
+  "cube/来自最深处": {
+    "id": "1530",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1530.png"
+  },
+  "cube/柔软的誓言": {
+    "id": "1583",
+    "url": "https://assets.merui.net/equipment/icon/1583.webp"
+  },
+  "cube/欢声": {
+    "id": "1204",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1204.png"
+  },
+  "cube/此刻无新事": {
+    "id": "1522",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1522.png"
+  },
+  "cube/步此苦旅": {
+    "id": "1420",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1420.png"
+  },
+  "cube/汇入涓流中": {
+    "id": "1555",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1555.png"
+  },
+  "cube/沉默与向往": {
+    "id": "1513",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1513.png"
+  },
+  "cube/流浪即兴曲": {
+    "id": "1556",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1556.png"
+  },
+  "cube/渐近的雨声": {
+    "id": "1529",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1529.png"
+  },
+  "cube/漫行如泉流": {
+    "id": "1532",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1532.png"
+  },
+  "cube/漫长悄悄话": {
+    "id": "1515",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1515.png"
+  },
+  "cube/灵知当齐一": {
+    "id": "1579",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1579.png"
+  },
+  "cube/生者的苦旅": {
+    "id": "1557",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1557.png"
+  },
+  "cube/留置心底": {
+    "id": "1435",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1435.png"
+  },
+  "cube/碑文已逝": {
+    "id": "1443",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1443.png"
+  },
+  "cube/示我以真": {
+    "id": "1405",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1405.png"
+  },
+  "cube/离别变奏曲": {
+    "id": "1540",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1540.png"
+  },
+  "cube/科学编舞法": {
+    "id": "1572",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1572.png"
+  },
+  "cube/秒针栖息地": {
+    "id": "1539",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1539.png"
+  },
+  "cube/立于风暴脊": {
+    "id": "1577",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1577.png"
+  },
+  "cube/笑语欢声": {
+    "id": "4104",
+    "url": "https://assets.merui.net/equipment/icon/4104.webp"
+  },
+  "cube/第三次信任": {
+    "id": "1537",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1537.png"
+  },
+  "cube/第二次生命": {
+    "id": "1503",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1503.png"
+  },
+  "cube/纯洁的棺床": {
+    "id": "1580",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1580.png"
+  },
+  "cube/纵情一曲": {
+    "id": "1437",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1437.png"
+  },
+  "cube/绘声绘色": {
+    "id": "1432",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1432.png"
+  },
+  "cube/绿毒": {
+    "id": "1309",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1309.png"
+  },
+  "cube/美丽新世界": {
+    "id": "1501",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1501.png"
+  },
+  "cube/脑室即囚室": {
+    "id": "1545",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1545.png"
+  },
+  "cube/自由的心": {
+    "id": "4103",
+    "url": "https://assets.merui.net/equipment/icon/4103.webp"
+  },
+  "cube/自食苦果": {
+    "id": "1431",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1431.png"
+  },
+  "cube/艺术原子能": {
+    "id": "1571",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1571.png"
+  },
+  "cube/茶歇时间": {
+    "id": "1422",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1422.png"
+  },
+  "cube/荒唐余生": {
+    "id": "1414",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1414.png"
+  },
+  "cube/落于现象": {
+    "id": "1434",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1434.png"
+  },
+  "cube/蒙昧": {
+    "id": "1206",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1206.png"
+  },
+  "cube/蓬勃": {
+    "id": "1202",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1202.png"
+  },
+  "cube/蜕至我为我": {
+    "id": "1569",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1569.png"
+  },
+  "cube/行至阿刻戎": {
+    "id": "1562",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1562.png"
+  },
+  "cube/行进的步音": {
+    "id": "1527",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1527.png"
+  },
+  "cube/解答的边界": {
+    "id": "1567",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1567.png"
+  },
+  "cube/请保持平衡": {
+    "id": "1514",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1514.png"
+  },
+  "cube/贪欲": {
+    "id": "1001",
+    "url": "https://assets.merui.net/equipment/icon/1001.webp"
+  },
+  "cube/跃过命运线": {
+    "id": "1559",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1559.png"
+  },
+  "cube/路边尘埃": {
+    "id": "1441",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1441.png"
+  },
+  "cube/跳房子游戏": {
+    "id": "1502",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1502.png"
+  },
+  "cube/踽踽独行": {
+    "id": "1429",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1429.png"
+  },
+  "cube/轻藐": {
+    "id": "1201",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1201.png"
+  },
+  "cube/远大前程": {
+    "id": "1411",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1411.png"
+  },
+  "cube/迷途以外": {
+    "id": "1436",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1436.png"
+  },
+  "cube/造梦的预演": {
+    "id": "1543",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1543.png"
+  },
+  "cube/钟响于暮色": {
+    "id": "1551",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1551.png"
+  },
+  "cube/镜头注脚": {
+    "id": "1439",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1439.png"
+  },
+  "cube/静谧": {
+    "id": "1310",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1310.png"
+  },
+  "cube/非物质真情": {
+    "id": "1536",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1536.png"
+  },
+  "cube/领航": {
+    "id": "1306",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1306.png"
+  },
+  "cube/食梦者之梦": {
+    "id": "1582",
+    "url": "https://assets.merui.net/equipment/icon/1582.webp"
+  },
+  "cube/食足餮满": {
+    "id": "1413",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1413.png"
+  },
+  "cube/饕餮": {
+    "id": "1000",
+    "url": "https://assets.merui.net/equipment/icon/1000.webp"
+  },
+  "cube/麻木": {
+    "id": "1205",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1205.png"
+  },
+  "cube/黎明将到来": {
+    "id": "1525",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1525.png"
+  },
+  "cube/黯然失色": {
+    "id": "1430",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1430.png"
+  },
+  "cube/齿轮之外": {
+    "id": "1425",
+    "url": "https://raw.githubusercontent.com/myssal/Reverse-1999-CN-Asset/master/singlebg/equipment/icon/1425.png"
+  },
+  "element/兽": {
+    "id": "兽",
+    "url": "https://patchwiki.biligame.com/images/reverse1999/6/68/183gc6w6dhuxwo1ji9vyi0oksdpg4cv.png"
+  },
+  "element/岩": {
+    "id": "岩",
+    "url": "https://patchwiki.biligame.com/images/reverse1999/e/ef/7b2y5lv6g7906lbdc61nvf3u3zhbcc7.png"
+  },
+  "element/星": {
+    "id": "星",
+    "url": "https://patchwiki.biligame.com/images/reverse1999/3/33/iwfkyb3zu05syfjdioi9yjwdx5mnpko.png"
+  },
+  "element/智": {
+    "id": "智",
+    "url": "https://patchwiki.biligame.com/images/reverse1999/6/65/jnxfpt7jyihlvex500cfuqo4i7mcm80.png"
+  },
+  "element/木": {
+    "id": "木",
+    "url": "https://patchwiki.biligame.com/images/reverse1999/2/2b/6u4137q5bmkv5y0ugnj3ceppi2nqobd.png"
+  },
+  "element/灵": {
+    "id": "灵",
+    "url": "https://patchwiki.biligame.com/images/reverse1999/c/cb/5ps3nmog3s4e0bao8f5zqybxxlb8hh5.png"
+  }
+}

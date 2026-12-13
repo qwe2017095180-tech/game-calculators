@@ -493,10 +493,11 @@ function repeated(x,count,key='expected'){
  const tail=x.postLimit?Math.max(0,count-x.limited):0;
  return (x[key]-events)*(count-tail)+(x.postLimit?.[key]||0)*tail+events;
 }
-function nextRound(state,counts){
+function nextRound(state,counts,phase='round'){
  const next=JSON.parse(JSON.stringify(state)),q=next.params,lines=[];
  next.team.forEach(B.T.migrate);
- const all=next.team.map(a=>rules(a));
+ const action=phase==='action',end=phase==='end';
+ const all=next.team.map(a=>rules(a).filter(x=>!action||!x.event));
  const r=(i,name)=>all[i].find(a=>a.name===name);
  const n=a=>a?.on?a.stacks:0;
  const change=(key,value,label,max)=>{
@@ -515,12 +516,12 @@ function nextRound(state,counts){
  const ult=next.team.map((m,i)=>{
   const s=options(m).find(s=>s.id===m.skill);
   const hits=all[i].filter(x=>x.event?.cast==='s0'&&!x.event.exclusive&&x.on&&ch(m).skills.some(y=>y.id==='s0'&&y.ult));
-  return {casts:(s?.kind==='ult'&&m.id!=='新巴别塔'?counts[i]:0)+hits.reduce((a,x)=>a+x.stacks,0),single:ch(m).skills.find(x=>x.ult)?.desc[0].includes('单体攻击')};
+  return {casts:(!end&&(s?.kind==='ult'||ch(m).skills.find(x=>x.id===m.skill)?.ult)&&m.id!=='新巴别塔'?counts[i]:0)+hits.reduce((a,x)=>a+x.stacks,0),single:ch(m).skills.find(x=>x.ult)?.desc[0].includes('单体攻击')};
  });
  for(const [i,m] of next.team.entries()){
   const before=name=>n(r(i,name)),add=(name,delta)=>write(i,r(i,name),before(name)+delta);
   if(m.id==='莫莉德尔'&&ult[i].casts){
-   const counter=before('战备 · 反击仪式');
+   const counter=action?0:before('战备 · 反击仪式');
    change('etiquette',q.etiquette+6*ult[i].casts+counter*Math.floor(q.ready/4),'礼仪 · 暴击创伤',100);
    if(counter)write(i,r(i,'教条'),1);
   }
@@ -532,10 +533,10 @@ function nextRound(state,counts){
     change(key,(ult[i].casts?0:q[key])+gained,label,cap);
    }
   }
-  if(m.id==='露西')add('数据迭代',before('本回合敌方退场')*(has(m,3)?2:1));
-  if(m.id==='曲娘')add('上回合酒浆转酣畅',before('回合末获得酒浆'));
-  if(m.id==='伊索尔德'&&before('回合末燃烧结算'))write(i,r(i,'上回合保留燃烧'),Math.floor(before('上回合保留燃烧')/2));
-  if(m.id==='爱兹拉')change('blood',q.blood+6*before('上回合仪式 · 薪血增加')+before('上回合成熟蘑菇'),'薪血',80);
+  if(!action&&m.id==='露西')add('数据迭代',before('本回合敌方退场')*(has(m,3)?2:1));
+  if(!action&&m.id==='曲娘')add('上回合酒浆转酣畅',before('回合末获得酒浆'));
+  if(!action&&m.id==='伊索尔德'&&before('回合末燃烧结算'))write(i,r(i,'上回合保留燃烧'),Math.floor(before('上回合保留燃烧')/2));
+  if(!action&&m.id==='爱兹拉')change('blood',q.blood+6*before('上回合仪式 · 薪血增加')+before('上回合成熟蘑菇'),'薪血',80);
   if(m.id==='程和光'){
    const gained=(m.skill==='s1'?counts[i]*m.rank:0)+(r(i,'额外释放 · 裁风')?.rank||1)*before('额外释放 · 裁风')+before('戮力同心 · 断金');
    write(i,r(i,'羽刃'),(ult[i].casts?0:before('羽刃'))+gained*(has(m,4)?2:1));
@@ -547,6 +548,7 @@ function nextRound(state,counts){
     write(i,r(i,label),(ult[i].casts?0:before(label))+gained);
    }
   }
+  if(action)continue;
   for(const row of all[i])if(row.on&&!m.timers?.[row.id]&&(row.event||['wine','fallen','bloodGain','burn'].includes(row.special)))write(i,row,0);
   // 只处理本轮已开启的项目。
   for(const [key,left] of Object.entries(m.timers||{})){

@@ -29,6 +29,28 @@ async function run(){
    }
    await pg.goto(url.pathToFileURL(path.resolve(file)).href);
    assert.equal(await shown(),551968);
+   {
+   await action('page:practice');await fit('手牌');await snap('drill');
+   assert.equal(await pg.locator('.drill-card').count(),8);
+   await action('drill:play:3');await action('drill:play:0');
+   const drillSum=async()=>Number((await pg.locator('.drill-total').innerText()).replaceAll(',',''));
+   const boosted=await drillSum();assert.ok(boosted>0);
+   await action('drill:swap:1');assert.ok((await drillSum())<boosted);
+   await action('drill:undo');await action('drill:redo');
+   await action('drill:play:0');await action('drill:strike:0');await action('drill:end');
+   await action('drill:move');await action('drill:position:0');await action('drill:position:1');
+   await fit('第二回合');
+   await action('drill:extras');await fill('extra0-0',2);await fit('本回合追击');await action('drill:counts');
+   for(let i=0;i<4;i++)await action('drill:end');
+   assert.match(await body(),/五回合总伤害/);const final=await drillSum();await fit('五回合战报');assert.equal(await pg.locator('.drill-report tbody tr').count(),4);
+   await action('save');await action('commit');await action('saved');await action('load:0');
+   assert.equal(await drillSum(),final);
+   await action('saved');await action('delete:0');await action('remove:0');await action('close');
+   await pg.reload();await action('page:practice');assert.equal(await drillSum(),final);
+   await action('drill:free');await action('drill:clear:free');await action('drill:rank:3');await action('drill:play:0');
+   await fit('自由排牌');await action('page:calc');
+   assert.equal(await shown(),551968);
+   }
    await fit('薪血队');await snap('main');
    assert.equal(await pg.locator('#editor .tabs button').count(),3);
    assert.doesNotMatch(await body(),/队伍机制/);

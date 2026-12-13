@@ -41,7 +41,7 @@ function options(m){return E.options(m)}
 function selected(m){const list=options(m);return list.find(s=>s.id===m.skill)||list[0]}
 function tagSkill(m,s){return m.override?'自定义':shortSkill(s)}
 function nav(){
-  $('#nav').innerHTML=[['calc','Calculator','配队计算'],['compare','ChartNoAxesCombined','方案对比'],['book','BookOpen','数据图鉴']].map(([v,icon,label])=>btn('page:'+v,ico(icon,18)+label,screen===v?'active':'')).join('');
+  $('#nav').innerHTML=[['calc','Calculator','配队计算'],['practice','ListOrdered','五回合打桩'],['compare','ChartNoAxesCombined','方案对比'],['book','BookOpen','数据图鉴']].map(([v,icon,label])=>btn('page:'+v,ico(icon,18)+label,screen===v?'active':'')).join('');
   $('#tools').innerHTML=btn('saved',ico('FolderOpen',19)+'<span>我的方案</span>','plain','我的方案')+'<i></i>'+btn('help',ico('CircleHelp',20),'icon-btn','使用说明');
 }
 function workspace(){
@@ -52,7 +52,8 @@ function render(){
   if(screen==='calc'){
     app.innerHTML=workspace();
     edit();outputs();
-  }else if(screen==='compare')renderCompare();
+  }else if(screen==='practice')renderPractice();
+  else if(screen==='compare')renderCompare();
   else renderBook();
 }
 function popup(title,body,cls=''){
@@ -67,15 +68,18 @@ function actions(name,act,cancel='取消',cAct='close'){
 }
 function teamAvatars(team){return team.map(m=>img('character',m.id,'avatar')).join('')}
 const modeName=cfg=>cfg.mode==='team'?'队伍合计':rawChar(cfg.state.team[cfg.slot]).name+' · '+tagSkill(cfg.state.team[cfg.slot],selected(cfg.state.team[cfg.slot]));
+function savedScore(cfg){
+ return cfg.practice?.actions.length?Battle.replay(cfg.state,cfg.practice).total:result(cfg).expected;
+}
 function saveForm(){
-  popup('保存方案',`<div class="row save-preview"><div class="avatars">${teamAvatars(state().team)}</div><strong>${n(result().expected)}</strong></div>
-    <p>记录四人的配置、技能、增益和敌人条件。方案保存在当前浏览器。</p>
+  popup('保存方案',`<div class="row save-preview"><div class="avatars">${teamAvatars(state().team)}</div><strong>${n(savedScore(current))}</strong></div>
+    <p>记录配队、敌人和打桩牌序。有出牌记录时显示打桩累计期望。方案保存在当前浏览器。</p>
     <label class="name-label">方案名称<input type="text" maxlength="38" id="saveName" value="${esc(presetLabel())} · ${saved.length+1}"></label>${actions('保存','commit')}`);
   $('#saveName').select();
 }
 function listSaves(){
   popup('我的方案',`<div class="row margin"><small>仅保存在当前浏览器</small>${btn('import',ico('Upload',15)+'导入','link')}${btn('export',ico('Download',15)+'导出全部','link','',saved.length?'':'disabled')}<input id="file" hidden type="file" accept=".json"></div>
-  ${saved.length?saved.map((obj,i)=>`<div class="saved-item"><div class="row"><h3>${esc(obj.name)}</h3>${btn('delete:'+i,ico('Trash2',16),'icon-btn','删除方案')}</div><div class="row"><div class="avatars">${teamAvatars(obj.config.state.team)}</div><span>${esc(modeName(obj.config))}</span><b>${n(result(obj.config).expected)}</b></div><div class="row">${btn('compare:'+i,'与当前对比','ghost')}${btn('load:'+i,'载入方案','gold')}</div></div>`).join(''):`<div class="empty">${ico('FolderOpen',32)}暂无保存的方案${btn('save','保存当前方案','gold')}</div>`}`,'wide');
+  ${saved.length?saved.map((obj,i)=>`<div class="saved-item"><div class="row"><h3>${esc(obj.name)}</h3>${btn('delete:'+i,ico('Trash2',16),'icon-btn','删除方案')}</div><div class="row"><div class="avatars">${teamAvatars(obj.config.state.team)}</div><span>${obj.config.practice?.actions.length?"打桩累计":esc(modeName(obj.config))}</span><b>${n(savedScore(obj.config))}</b></div><div class="row">${btn('compare:'+i,'与当前对比','ghost')}${btn('load:'+i,'载入方案','gold')}</div></div>`).join(''):`<div class="empty">${ico('FolderOpen',32)}暂无保存的方案${btn('save','保存当前方案','gold')}</div>`}`,'wide');
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 async function importPlans(file){
@@ -92,6 +96,7 @@ async function importPlans(file){
 function updateAll(){saveCurrent();render()}
 function page(name){
   closeModal();screen=name;
+  if(name==='practice'){drillRedo=[];drillView=drillMove=-1}
   if(screen==='book')browse={type:'char',q:'',element:'',path:'',rarity:''};
   render();window.scrollTo(0,0);
 }
@@ -435,6 +440,7 @@ function cleanConfig(value){
  for(const [k,[,l,h,g]] of Object.entries(enemyFields))o.enemy[k]=(g===1?int:number)(t.enemy[k],l,h);
  o.enemy.afflatus=elements.includes(t.enemy.afflatus)?t.enemy.afflatus:'无';
  o.enemy.count=int(t.enemy.count,1,5);
+ if(value.practice)out.practice=Battle.clean(value.practice,o);
  return out;
 }
 const allControls=[0,1,2].flatMap(i=>E.controls(E.preset(i)));
@@ -511,6 +517,7 @@ document.addEventListener('click',e=>{
  switch(a){
   case 'close':closeModal();return;
   case 'jump':$('#damage').scrollIntoView();return;
+  case 'drill':practiceAction(x,y);return;
   case 'page':page(x);return;
   case 'tab':tab=i;sourceIndex=current.slot;edit();return;
   case 'preset':changePreset(i);return;
@@ -561,7 +568,7 @@ document.addEventListener('click',e=>{
   case 'delete':popup('删除方案',`<p>确认删除「${esc(saved[i].name)}」？</p>${actions('删除','remove:'+i,'取消','saved')}`);return;
   case 'remove':saved.splice(i,1);storeLocal('.saves',saved);listSaves();if(screen==='compare')renderCompare();return;
   case 'compare':compare=saved[i].id;storeLocal('.compare',compare);page('compare');return;
-  case 'load':drafts[current.preset]=clone(current);storeLocal('.drafts',drafts);current=clone(saved[i].config);tab=0;saveCurrent();page('calc');return;
+  case 'load':drafts[current.preset]=clone(current);storeLocal('.drafts',drafts);current=clone(saved[i].config);tab=0;saveCurrent();page(current.practice?.actions.length?'practice':'calc');return;
   case 'import':$('#file').click();return;
   case 'export':exportSaved();return;
   default:buffAction(a,x,y);return;

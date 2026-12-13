@@ -222,7 +222,50 @@ function dream(m){
  const cfg=m.conditions?.[dreamKey]||{},list=catalog[m.id]||[],branch=list[cfg.rank-1]||list[0];
  return {list,branch,stage:cfg.on&&branch?Math.max(1,Math.min(4,cfg.stacks||4)):0};
 }
-const filters={ge:'仅诫',improv:'仅即兴咒语',interlude:'仅间奏曲',counterJ:'仅高温回火',lucy:'仅动能守恒',peak:'仅峰电位',shell:'仅石棉鳞片',beat:'仅海浪节奏',extra37:'仅补充算式',turnPoison:'仅回合中毒'};
+// 狂想专属塑造覆盖原塑造。基础倍率和额外倍率分别替换，避免新版总倍率再乘原狂想强化。
+function printedRatio(m,skill,rank,base,has){
+ const {stage,branch}=dream(m);
+ if(!stage||!branch.portraits)return base;
+ const p=i=>has(m,i),j=rank-1;
+ switch(branch.id){
+ case 306601:
+  if(stage>=3&&p(3)&&skill!=='s0')return (skill==='s1'?[150,225,375]:[80,120,200])[j];
+  break;
+ case 308101:if(skill==='s1'&&p(4))return [200,300,400][j];break;
+ case 307002:
+  if(skill==='s0'&&stage>=4&&p(3))return 720;
+  if(skill!=='s0'&&stage>=3&&p(4))return skill==='s1'?210:165;
+  break;
+ case 302502:
+  if(skill==='s1')return p(2)?560:p(1)?400:320;
+  if(skill==='s2')return p(3)?420:p(1)?300:240;
+  if(stage>=4&&p(5))return 450;
+  break;
+ case 300701:
+  if(skill==='s0')return p(5)?650:p(1)?550:400;
+  if(skill==='s1'&&p(2))return [240,335,600][j];
+  if(skill==='s2'&&p(4))return [200,200,300][j];
+  break;
+ case 305301:
+  if(skill==='s0'&&p(1))return 600;
+  if(skill==='s1'&&p(3))return [170,280,500][j];
+ }
+ return base;
+}
+const legacyEvents={
+ '格林杜尔':['无影猎手·勇士尘酿鹰追击','勇士尘酿鹰 · 独立追击'],
+ '坎吉拉':['中毒结算次数','中毒 · 回合末'],
+ '苏芙比':['中毒结算次数','中毒 · 回合末']
+};
+function migrate(m){
+ const pair=legacyEvents[m.id];if(!pair)return;
+ const [old,key]=pair.map(x=>'本体·'+x),cfg=m.conditions?.[old];
+ if(!cfg)return;
+ if(cfg.on&&!m.conditions[key]?.on)m.conditions[key]={...cfg,on:true,...(m.id==='格林杜尔'?{rank:m.rank}: {})};
+ delete m.conditions[old];
+}
+
+const filters={insight37:'仅洞知咒语',ge:'仅诫',improv:'仅即兴咒语',interlude:'仅间奏曲',counterJ:'仅高温回火',lucy:'仅动能守恒',peak:'仅峰电位',shell:'仅石棉鳞片',beat:'仅海浪节奏',extra37:'仅补充算式',turnPoison:'仅回合中毒'};
 function extend(m,db,has,push,rows){
  const {branch,stage}=dream(m),p=t=>has(m,t),id=branch?.id;
  for(const d of upgrades[id]||[]){
@@ -311,8 +354,8 @@ function extend(m,db,has,push,rows){
  case '冷周六':
   turn('石棉鳞片 · 当次层数',{pureAtk:20},99,'shell');
   pure('石棉鳞片 · 回合末',50,'shell',{canCrit:true,kind:'ult',scaleMight:true});break;
- case '塞梅尔维斯':hit('回合末 · 真实显露',0,99,{cast:'chase',note:'已选真实显露作为主出手时，只填额外次数'});break;
- case '格林杜尔':hit('勇士尘酿鹰 · 独立追击',p(3)?[160,240,400]:[80,120,200],2,{note:'主目标和随机另一名敌人，勿与本体同名追加重复开启'});break;
+ case '塞梅尔维斯':hit('回合末 · 真实显露',0,99,{cast:'chase',note:'按总次数结算'});break;
+ case '格林杜尔':hit('勇士尘酿鹰 · 独立追击',p(3)?[160,240,400]:[80,120,200],2,{note:'主目标和另一名敌人，可指定第二目标'});break;
  case '图图石子':cast('s1','回收贝壳 · 致裂痕');break;
  case '程和光':hit('戮力同心 · 断金',p(4)?350:300);break;
  case '新巴别塔':cast('s0','獠牙伙伴 · 额外反击');break;
@@ -320,7 +363,7 @@ function extend(m,db,has,push,rows){
  case '伊芙琳':cast('s0','回合末 · 自动仪式');break;
  case '莫莉德尔':cast('s0','战备 · 反击仪式',{counter:true});break;
  case '洁西卡':case '苏芙比':case '坎吉拉':case '爱宠':case '蓝手帕':case '笃笃骨':
-  pure('中毒 · 回合末',m.id==='蓝手帕'?20:m.id==='笃笃骨'?(p(2)?40:20):30,'turnPoison',{note:'一次代表一名敌人的一层中毒结算'});
+  pure('中毒 · 回合末',m.id==='蓝手帕'?20:m.id==='笃笃骨'?(p(2)?40:20):m.id==='苏芙比'?(p(5)?50:p(2)?40:30):30,'turnPoison',{note:'一次代表一名敌人的一层中毒结算'});
   if(m.id==='笃笃骨'&&stage>=3)find('毒咒·基础结算').values.pureAtk*=2;
   if(m.id==='蓝手帕'&&stage>=1)find('请进、请进·中毒个数').values.pureAtk*=2;
   break;
@@ -383,12 +426,114 @@ function extend(m,db,has,push,rows){
  if(m.id==='伊索尔德')turn('回合末燃烧结算',{},1,'any',{special:'burn',hint:'推进后燃烧层数减半，向下取整'});
 
  // 允许玩家直接指定追击或重放的技能。重复释放不会递归触发子事件。
+ if(stage&&branch.portraits){
+  const mod=(name,stats,max=1,target='self',filter='any',extra={})=>push({branch:id,group:'dream',name,stats,max,target,filter,...extra});
+  const drop=name=>{const i=rows.findIndex(r=>r.name===name);if(i>=0)rows.splice(i,1)};
+  switch(id){
+  case 306601:{
+   if(stage>=3&&p(3))find('咒语附加本源').values.pureAtk=[100,150,250][m.rank-1];
+   if(p(4))find('启迪').values.genesis=200;
+   if(stage>=4&&p(3))find('数维的感知').hint='按 37 攻击的 24% 转赠，上限 600';
+   const weakness=p(5)?100:p(2)?70:40;
+   mod('弱点洞穿 · 全队易伤',{dmg:weakness},1,'team');
+   mod('弱点洞穿 · 洞知额外易伤',{dmg:weakness},1,'team','insight37');
+   mod('两分悖论',{},1,'team','insight37',{special:'paradox',hint:'按当次洞知伤害的 '+(p(5)?80:p(2)?60:40)+'% 附加稳态本源'});
+   hit('归谬 · 洞知咒语',p(5)?1000:p(2)?900:800,99,{filter:'insight37'});
+   break;
+  }
+  case 308101:{
+   const defense=find('意愿的自由'),bonus=find('意愿的自由·目标燃烧');
+   defense.values.mentalShred=defense.values.realShred=p(3)?25:15;
+   bonus.values.mentalShred=5;
+   if(p(3))defense.values.cd=[35,50,70][defense.rank-1];
+   const fire=find('上回合保留燃烧');
+   fire.values.multBonus=10*fire.stacks;
+   if(stage>=2){
+    drop('激昂');
+    mod('短倚音或长倚音',{dmg:p(1)?25:18},1,'team');
+    mod('长倚音 · 余辉点数',{dmg:p(1)?.4:.3},300,'team');
+   }
+   if(p(4))find('仪式 · 主目标燃烧溢出').values.incant=20*find('仪式 · 主目标燃烧溢出').stacks;
+   if(stage>=3&&p(5)){
+    fire.values.incant=2.5*fire.stacks;
+    const tier=find('间奏曲·余辉档位');tier.values.incant=15*tier.rank;
+    const glow=find('间奏曲·余辉点数');if(glow)glow.values.multBonus=3*glow.stacks;
+   }
+   break;
+  }
+  case 307002:{
+   if(stage>=2){
+    const n=p(2)?30:24;
+    const saturn=find('土星占卜'),mars=find('火星占卜');
+    saturn.excludes=mars.id;mars.excludes=saturn.id;
+    if(saturn.on)mars.on=false;
+    for(const [key,stat] of [['土星占卜','dmg'],['火星占卜','cd'],['盈月占卜','incant']]){
+     const row=find(key);row.values[stat]=n*row.stacks;
+    }
+    mod('土星 · 暴击创伤',{cd:p(1)?30:18},p(1)?4:3);
+    mod('火星 · 创伤加成',{dmg:p(1)?30:18},p(1)?4:3);
+    if(p(3))mod('启明的一瞬 · 攻击提升',{atkPct:12},3);
+   }
+   if(stage>=3)mod('额外消耗岩交感能量',{},2,'self','incant',{boost:500,hint:'每层消耗 2 点'});
+   if(stage>=4&&p(5)){
+    const cost=find('术具耗能等级');cost.values.ult=6*cost.stacks;
+   }
+   break;
+  }
+  case 302502:{
+   if(stage>=3){
+    const a=find('洗洗耳朵 · 术具唤起等级'),b=find('晒晒眼睛 · 术具唤起等级');
+    a.values.multBonus=a.stacks*(p(2)?112:p(1)?80:64);
+    b.values.multBonus=b.stacks*(p(3)?84:p(1)?60:48);
+   }
+   break;
+  }
+  case 300701:{
+   cast('s0','美德 · 回合初仪式',{automatic:true});
+   if(stage>=2){
+    turn('公义 · 礼仪层数',{ult:3},100,'ult');
+    turn('荣耀 · 礼仪层数',{cd:3},100,'ult');
+   }
+   if(stage>=3){
+    const a=find('仪式·敌方人数');a.special='knight';a.boost=p(3)?80:60;
+    a.hint='按实际敌人数，主动释放翻倍';a.max=1;a.stacks=1;
+    a.on=m.conditions[a.id]?.on??true;
+   }
+   if(stage>=4){
+    drop('敌方每损失20%生命');
+    const a=find('目标每剩余20%生命');a.values.dmg=a.values.pen=10*a.stacks;
+   }
+   break;
+  }
+  case 305301:{
+   drop('乳牙收藏家·消耗五颗');
+   if(stage>=2)drop('明昧');
+   const cap=p(5)?5:p(2)?4:3;
+   mod('坏齿',{crit:p(5)?13.5:10,cd:p(5)?13.5:10},p(2)?7:5,'team');
+   const r=find('即兴咒语·前三次');
+   r.name='乳牙 · 本回合消耗';r.max=5;r.stacks=Math.min(5,m.conditions[r.id]?.stacks||1);
+   r.values.dmg=(p(3)?8:4)*r.stacks;r.special='teeth';r.hint='仅前 '+cap+' 次即兴攻击增伤，启示另计';
+   mod('乳牙 · 追加启示',{multBonus:(p(4)?3:2)*15},5,'team','any',{special:'inspire',hint:'按消耗颗数，仅用于未计入累计启示的部分'});
+   if(stage>=4)mod('神经痛',{},1,'team','any',{special:'nerve',hint:'前 '+cap+' 次即兴攻击附加 '+(p(5)?50:p(2)?40:30)+'% 稳态本源'});
+   break;
+  }
+  }
+ }
+
  const improv=db.chars[m.id].skills.find(s=>s.name==='即兴咒语');
  if(improv)cast(improv.id,'即兴咒语 · 随机命中',{note:'按队伍平均面板，填写实际命中总次数。已作为主出手时只填额外次数。'});
+ for(const row of rows){
+  if(!row.event)continue;
+  const ev=row.event;
+  ev.exclusive=!!ev.cast&&(['chase','mother'].includes(ev.cast)||['新巴别塔','阿尔古斯'].includes(m.id)||db.chars[m.id].skills.find(s=>s.id===ev.cast)?.name==='即兴咒语');
+  if(ev.exclusive)row.hint='同名出手只按这里的总次数计算。';
+  if(ev.filter==='improv'||ev.cast&&db.chars[m.id].skills.some(s=>s.id===ev.cast&&s.desc[0].includes('随机1名敌方')))ev.random='one';
+  if(row.name==='勇士尘酿鹰 · 独立追击')ev.random='second';
+ }
  const candidates=db.chars[m.id].skills.filter(s=>!s.ult&&s.desc.some(t=>/造成[\d.]+%的?(现实|精神)创伤/.test(t))&&!rows.some(r=>r.event?.cast===s.id));
  for(const s of candidates)cast(s.id,'额外释放 · '+s.name,{generic:true,note:'按所选阶次独立结算，不重复触发其他追击'});
 }
-const api={extend,dream,dreamKey,filters};
+const api={migrate,printedRatio,extend,dream,dreamKey,filters};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.TurnEffects=api;
 })();

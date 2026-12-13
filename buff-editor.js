@@ -1,7 +1,7 @@
 'use strict';
 // 增益来源与当前出手队员独立，便于观察辅助对主输出的影响。
 let sourceIndex=0;
-const folds=new Set(['portrait','personal','extra','position']);
+const folds=new Set(['timing','portrait','personal','extra','position']);
 const sourceMember=()=>team()[sourceIndex];
 const enabledText=on=>on?'已开启':'已关闭';
 function flip(act,label,on,disabled=false){
@@ -37,7 +37,8 @@ function ruleLine(m,r,i){
   numeric('rStack.'+i,r.stacks,r.name+unitName,1,r.max,1,r.event?'次':'层')+
   btn('stepLayer:'+i+':1','＋','layer-btn',r.name+(r.event?'增加一次':'增加一层'))+
   (r.event?'':btn('stepLayer:'+i+':max','满','layer-btn',r.name+'设为满层'))+'</span>':'';
- return buffLine(r.name,ruleNote(m,r),tiers+layers+flip('switchRule:'+i,r.name,r.on),'rule'+i);
+ const focus=r.event?.random?focusSelect('eventFocus.'+i,m.conditions[r.id]?.focus,r.name+'随机目标',r.event.random==='second'):'';
+ return buffLine(r.name,ruleNote(m,r),focus+tiers+layers+flip('switchRule:'+i,r.name,r.on),'rule'+i);
 }
 function addLines(m,group,cube=''){
  return (m.added||[]).map((a,i)=>{
@@ -87,14 +88,14 @@ const specialLevels={
  '虚构集':[2,3,4,5],'莫莉德尔':[1,2,4,5],'梅兰妮':[1,3,4,5],'纳西索斯':[1,2,5]
 };
 function portrayRows(m){
- const c=rawChar(m);
- return c.portray.map((line,i)=>{
+ const c=rawChar(m),d=TurnEffects.dream(m),alt=d.stage&&d.branch.portraits;
+ return (alt||c.portray).map((line,i)=>{
   const tier=i+1,active=E.has(m,tier),allowed=m.portrait>=tier;
   const match=E.portraitMatch(line);
-  const covered=specialLevels[m.id]?.includes(tier)||(!specialLevels[m.id]&&match&&c.skills.some(o=>o.name===match[1]&&o.desc.length===match[2].split('/').length))||
+  const covered=!!alt||specialLevels[m.id]?.includes(tier)||(!specialLevels[m.id]&&match&&c.skills.some(o=>o.name===match[1]&&o.desc.length===match[2].split('/').length))||
     E.rules(m).some(r=>r.levels.includes(tier))||BuffRules.body[m.id]?.some(d=>d.portraits?.[tier]||d.per?.[tier]||d.cap?.[0]===tier)||(m.added||[]).some(d=>d.group==='portrait'&&d.level===tier);
   const right=!allowed?btn('setTier:'+tier,'升至 '+tier+' 塑','minor'):covered?flip('switchNative:'+toId('塑造·'+tier),tier+' 塑',active):btn('addBuff:portrait:'+tier,'填入加成','link');
-  return buffLine(tier+' 塑'+(allowed?(covered?' · 已配置':' · 手动补充'):' · 未解锁'),cleanStr(line),right,'p'+tier);
+  return buffLine(tier+(alt?' 塑 · 狂想':' 塑')+(allowed?(covered?' · 已配置':' · 手动补充'):' · 未解锁'),cleanStr(line),right,'p'+tier);
  }).join('');
 }
 function positionRows(){
@@ -117,13 +118,38 @@ function dreamUI(m,rules){
  return block('dream','狂想','Sparkles',`<div class="dream-row">${choose}${options}${flip('toggleDream','启用狂想',!!stage)}</div>
  <details class="dream-desc"><summary>查看四阶说明</summary>${info}</details><small class="buff-note">${desc}</small>${lines}`,stage?stage+' 阶':'未开启');
 }
+function focusSelect(key,v,title,second=false){
+ const count=state().enemy.count,min=second?2:1;
+ const items=[[0,'随机均摊'],...seq(count).filter(x=>x>=min).map(i=>[i,i===1?'主目标':'目标 '+i])];
+ return sel(key,v>=min&&v<=count?v:0,items,title);
+}
+function timingList(m){
+ const native=nativeList().filter(x=>x.on).map(x=>({name:x.name,id:x.id,type:'native'}));
+ const rows=E.rules(m).filter(r=>r.on).map(r=>({name:r.name,id:r.id,type:'rule',event:r.event}));
+ const custom=(m.added||[]).flatMap((x,i)=>x.on?[{name:x.name,type:'custom',index:i}]:[]);
+ return [...rows,...native,...custom];
+}
+function timingUI(m){
+ const entries=timingList(m);
+ const timers=entries.filter(x=>x.type==='custom'?m.added[x.index].turns:m.timers?.[x.id]);
+ const content=entries.map((x,i)=>{
+  const left=x.type==='custom'?m.added[x.index].turns:m.timers?.[x.id];
+  const opts=[[0,x.event?'本轮一次':'手动关闭'],...seq(10).map(t=>[t,t+' 回合'])];
+  return buffLine(x.name,x.event?'每回合按所选次数结算':x.type==='custom'?'自定义增益':x.id.startsWith('心相')?'心相':'角色效果',
+   sel('duration.'+i,left||0,opts,x.name+'持续回合'));
+ }).join('');
+ return block('timing','持续回合','ListOrdered',`<small class="buff-note">包含当前回合。确认推进后扣减，到期自动关闭。先开启效果，再选择持续时间。</small>${content}`,timers.length?'计时中 '+timers.length+' 项':'按需设置');
+}
+
 function eventUI(m,rules){
+ const direct=m.id==='诺谛卡'||rawChar(m).skills.some(s=>s.name==='即兴咒语');
+ const choose=direct?buffLine(m.id==='诺谛卡'?'千万道伤痕 · 随机选敌':'即兴咒语 · 主出手选敌','只影响随机段的落点',focusSelect('mainFocus',m.focus,'主出手随机目标')):'';
  const subset=f=>rules.map((r,i)=>f(r)?ruleLine(m,r,i):'').join('');
  const turn=subset(r=>r.group==='turn'),hits=subset(r=>r.event&&!r.event.generic),extra=subset(r=>r.event?.generic);
  const running=rules.filter(r=>r.event&&r.on).reduce((sum,r)=>sum+r.stacks,0);
  if(!turn&&!hits&&!extra)return '';
- return block('events','追击与跨回合','ListOrdered',`<small class="buff-note">次数按整次结算填写。单人只计当前角色，队伍合计时每人的追加次数只计一次。已作为主动出手的技能无需重复添加。</small>
- ${turn?'<h4>此前累积</h4>'+turn:''}${hits?'<h4>追击、反击与回合结算</h4>'+hits:''}
+ return block('events','追击与跨回合','ListOrdered',`<small class="buff-note">次数按整次结算填写。单人只计当前角色，队伍合计时每人的追加次数只计一次。同名追击填总次数，「额外释放」只填追加次数。</small>
+ ${choose}${turn?'<h4>此前累积</h4>'+turn:''}${hits?'<h4>追击、反击与回合结算</h4>'+hits:''}
  ${extra?`<details class="dream-desc" ${rules.some(r=>r.event?.generic&&r.on)?'open':''}><summary>额外释放普通咒语</summary>${extra}</details>`:''}`,running?'共 '+running+' 次':'未触发');
 }
 
@@ -140,7 +166,7 @@ function buffSections(){
  }).join('');
  const portrait=starsInput(m)+portrayRows(m)+addLines(m,'portrait');
  return block('body','本体天赋','Sparkles',body,'',add('body'))+
-  dreamUI(m,rules)+eventUI(m,rules)+block('portrait','塑造','Star',portrait,m.portrait+' 塑',add('portrait'))+cards+
+  dreamUI(m,rules)+eventUI(m,rules)+timingUI(m)+block('portrait',TurnEffects.dream(m).stage&&TurnEffects.dream(m).branch.portraits?'狂想塑造':'塑造','Star',portrait,m.portrait+' 塑',add('portrait'))+cards+
   block('personal','个人修正与共鸣','ContactRound',groupedFields('personal',m.personal),m.id,btn('zero:personal','清零','link'))+
   block('extra','全队额外增益','UsersRound',groupedFields('extra',state().extra),'',btn('zero:extra','清零','link'))+
   block('position','出战顺序','ArrowLeftRight',positionRows());
@@ -156,7 +182,7 @@ function roundPreview(){
  const lines=next.lines.map(x=>`<p>${esc(x)}</p>`).join('');
  popup('推进到下一回合',`<div class="guide"><h3>${current.mode==='team'?'全队':esc(member().id)} · 本回合期望 ${n(amount)}</h3>
  <p>按当前出手次数结算。虚构集先消耗已有层数，再按其他队员每次仪式消耗 5 激情累积。程和光先清空仪式消耗，再计入新增羽刃。</p>
- <p>全队的追加次数和一次性触发会归零。其余开关和主动出手次数保持不变，请按实战调整持续时间。</p>
+ <p>未设置持续时间的追加次数和一次性触发会归零。计时效果扣减一回合，到期自动关闭。</p>
  <h4>下回合变化</h4>${lines||'<p>没有已配置的层数变化。</p>'}</div>${actions('确认推进','advanceRound')}`);
 }
 
@@ -246,7 +272,11 @@ function cleanBuffs(src,m){
   if(!/^(本体|心相)·/.test(key)||key.length>150||!row||typeof row!=='object')continue;
   m.conditions[key]={rank:int(row.rank,99),stacks:int(row.stacks,999)};
   if(typeof row.on==='boolean')m.conditions[key].on=row.on;
+  if(row.focus)m.conditions[key].focus=int(row.focus,5);
  }
+ TurnEffects.migrate(m);
+ if(src.focus)m.focus=int(src.focus,5);
+ m.timers=Object.fromEntries(Object.entries(src.timers||{}).filter(([k,v])=>/^(本体|心相|角色)·/.test(k)&&k.length<=150&&+v>0).slice(0,200).map(([k,v])=>[k,int(v,10)]));
  for(const row of (Array.isArray(src.added)?src.added:[]).slice(0,100)){
   if(!row||!Object.hasOwn(addGroups,row.group)||typeof row.name!=='string')continue;
   if(row.group==='cube'&&!Object.hasOwn(cubes,row.cube))continue;
@@ -256,6 +286,7 @@ function cleanBuffs(src,m){
   const clean={group:row.group,name:row.name.slice(0,32),values,filter:row.filter,target:row.target,stacks:int(row.stacks,999),on:row.on===true};
   if(row.group==='portrait')clean.level=int(row.level,5);
   if(row.group==='cube')clean.cube=row.cube;
+  if(row.turns)clean.turns=int(row.turns,10);
   m.added.push(clean);
  }
 }
@@ -292,7 +323,9 @@ function buffAction(act,x,y){
    m.conditions[TurnEffects.dreamKey]={on:!d.stage,rank:d.list.indexOf(d.branch)+1,stacks:m.conditions[TurnEffects.dreamKey]?.stacks||4};break;
   }
   case 'switchRule':{
-    const rule=E.rules(m)[i];ruleConfig(m,rule).on=!rule.on;break;
+    const rows=E.rules(m),rule=rows[i];
+    if(!rule.on&&rule.excludes)ruleConfig(m,rows.find(r=>r.id===rule.excludes)).on=false;
+    ruleConfig(m,rule).on=!rule.on;break;
   }
   case 'switchAdded':m.added[i].on=!m.added[i].on;break;
   case 'setTier':m.portrait=i;break;
@@ -305,7 +338,7 @@ function buffAction(act,x,y){
   case 'confirmBuffs':{
    const t=state(),base=E.preset(current.preset);t.params=base.params;t.extra=base.extra;
    for(const a of team()){
-     a.off=[];a.conditions={};for(const k in labels)a.personal[k]=0;
+     a.off=[];a.conditions={};a.timers={};a.focus=0;for(const k in labels)a.personal[k]=0;
      for(const extra of a.added||[])extra.on=false;
    }
    closeModal();break;

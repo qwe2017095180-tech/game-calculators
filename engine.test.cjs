@@ -367,3 +367,73 @@ test('所有狂想分支逐阶检查，追击可单独开启，回合可推进',
   }
  }
 });
+test('专属狂想塑造逐阶覆盖原倍率，关闭塑造或切分支可回退',()=>{
+ const s=mixed();
+ function use(id,branch=1){
+  const m=s.team[0]=member(id);m.portrait=5;unlock(m,4,branch);return m;
+ }
+ function ratio(skill,rank=1){
+  Object.assign(s.team[0],{skill,rank});return calc(s).skill.mult;
+ }
+ const math=use('37');near(ratio('s1',3),750);near(calc(s).stats.pureAtk,250);
+ near(ratio('s2',2),240);math.off=['塑造·3'];near(ratio('s1'),280);
+ const star=use('星锑',2);near(ratio('s1'),560);near(ratio('s2'),420);near(ratio('s0'),990);
+ star.off=['塑造·2'];near(ratio('s1'),400);unlock(star,4,1);near(ratio('s1'),200);star.off=[];near(ratio('s1'),220);
+ use('伽菈波那',2);near(ratio('s0'),1800);near(ratio('s1'),1050);near(ratio('s2'),825);
+ conditional(s.team[0],'术具耗能等级',true,3);near(ratio('s0'),2340);
+ use('伊索尔德');near(ratio('s1',3),400);conditional(s.team[0],'意愿的自由',true,1,3);
+ near(calc(s).stats.mentalShred,25);
+ use('未锈铠');near(ratio('s0'),1690);near(ratio('s1',2),670);
+ use('牙仙');near(ratio('s0'),600);near(ratio('s1',2),280);
+});
+test('指定随机目标只调整落点，目标分布总和等于队伍中的个人贡献',()=>{
+ const s=preset();s.enemy.count=3;
+ const before=calc(s);s.team[0].focus=3;const after=calc(s);
+ near(after.expected,before.expected);assert.ok(after.targets[2].expected>after.targets[0].expected);
+ const m=s.team[0]=member('格林杜尔');conditional(m,'勇士尘酿鹰 · 独立追击',true,3);
+ const row=E.rules(m).find(x=>x.event?.random);m.conditions[row.id].focus=3;
+ const x=calc(s),hits=x.additions[0].distribution;
+ near(hits[1],0);near(hits[2],hits[0]);assert.ok(hits[2]>0);
+ near(E.perEnemy(x,3).reduce((a,b)=>a+b),E.repeated(x,3));
+});
+test('旧版中毒和鹰追击与新开关并存时，仅计独立事件',()=>{
+ for(const [id,old,now] of [['苏芙比','中毒结算次数','中毒 · 回合末'],['坎吉拉','中毒结算次数','中毒 · 回合末'],['格林杜尔','无影猎手·勇士尘酿鹰追击','勇士尘酿鹰 · 独立追击']]){
+  const s=mixed(),m=s.team[0]=member(id);conditional(m,now,true,2);
+  const once=calc(s);m.conditions['本体·'+old]={on:true,stacks:8};
+  near(calc(s).expected,once.expected);T.migrate(m);near(calc(s).expected,once.expected);
+  assert.equal(calc(s).additions.length,1);
+ }
+});
+test('同名追击替代主出手，只算用户选定的总次数',()=>{
+ const s=mixed(),m=s.team[0]=member('阿尔古斯');m.skill='s4';
+ const one=calc(s).expected;
+ conditional(m,'落葬枪声 · 追击',true,3);
+ const x=calc(s);assert.ok(x.replacesMain);near(x.expected,one*3);near(E.repeated(x,2),one*3);
+});
+test('倒计时独立管理本体、心相、预设、自定义与跨回合追击',()=>{
+ const s=preset(),m=s.team[0];conditional(m,'地母加护 · 地母之口',true,2);
+ m.added=[{name:'测试',group:'body',on:true,target:'self',filter:'any',values:{dmg:12},stacks:1,turns:1}];
+ m.timers={'本体·地母加护 · 地母之口':2,'角色·暖意':1,'心相·心音墓志铭 · 受击':1};
+ const next=E.nextRound(s,[1,0,0,0]).state;
+ assert.equal(calc(next).additions[0].count,2);assert.equal(next.team[0].added[0].on,false);
+ assert.ok(next.team[0].off.includes('角色·暖意'));assert.ok(next.team[0].off.includes('心相·心音墓志铭 · 受击'));
+ assert.equal(calc(E.nextRound(next,[1,0,0,0]).state).additions.length,0);
+ assert.equal(m.added[0].turns,1);
+});
+test('牙仙坏齿只计一次，神经痛仅在限定次数内生效',()=>{
+ const s=mixed(),m=s.team[0]=member('牙仙');s.team[2]=member('X');unlock(m);m.portrait=5;
+ assert.ok(!E.rules(m).some(r=>r.name==='乳牙收藏家·消耗五颗'));
+ conditional(m,'坏齿',true,7);near(calc(s).stats.cd-E.panel(m).cd,94.5);
+ conditional(m,'即兴咒语 · 随机命中',true,6);const base=calc(s).additions[0].expected;
+ conditional(m,'神经痛');near(calc(s).additions[0].expected,base*(5*1.5+1)/6);
+});
+
+test('普通咒语强化不叠加到归谬，互斥占卜不同时结算',()=>{
+ const s=mixed(),m=s.team[0]=member('37');unlock(m);
+ conditional(m,'归谬 · 洞知咒语');
+ const a=calc(s).additions[0].expected;
+ conditional(m,'普通咒语强化',false);near(calc(s).additions[0].expected,a);
+ const g=member('伽菈波那');unlock(g,4,2);
+ conditional(g,'土星占卜');conditional(g,'火星占卜');
+ assert.equal(E.rules(g).filter(r=>r.excludes&&r.on).length,1);
+});

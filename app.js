@@ -250,6 +250,12 @@ function enemyUI(){
     ${Object.entries(enemyFields).map(([k,[t,l,h,g,u]])=>`<label>${t}${numeric('enemy.'+k,e[k],t,l,h,g,u)}</label>`).join('')}
     <div id="hit"></div></div></section>`;
 }
+function perTarget(r,group){
+ if(!group)return E.perEnemy(r);
+ const totals=Array(state().enemy.count).fill(0);
+ r.group.forEach((x,i)=>E.perEnemy(x,current.counts[i]).forEach((v,j)=>totals[j]+=v));
+ return totals;
+}
 function damageUI(r){
   const group=current.mode==='team',m=member();
   const rows=group?r.group.map((v,i)=>[team()[i].id,'pick:'+i,img('character',team()[i].id,'avatar'),E.repeated(v,current.counts[i]),i===current.slot,v.skill.name+' × '+current.counts[i]]):
@@ -266,6 +272,7 @@ function damageUI(r){
   const max=Math.max(1,...rows.map(d=>d[3]));
   return `<div class="banner"><div class="row banner-top"><h2>${star}期望伤害</h2><small>${group?'队伍合计':r.skill.damage+'创伤'}</small>${btn('details','计算明细'+ico('ChevronRight',14),'how')}</div>
     <div class="figure" aria-live="polite">${n(r.expected)}</div>
+    ${state().enemy.count>1?'<div class="enemy-distribution">'+perTarget(r,group).map((v,j)=>'<span>'+(j?'目标 '+(j+1):'主目标')+' <b>'+n(v)+'</b></span>').join('')+'</div>':''}
     ${(group?r.group:[r]).flatMap(v=>v.additions).map(a=>'<div class="extra-result">'+esc(a.name)+' × '+a.count+'　+'+n(a.expected)+'</div>').join('')}
     <div class="extremes"><div>未暴击<strong>${n(r.normal)}</strong></div><i></i><div>全暴击<strong>${n(r.critical)}</strong></div></div></div>
     <div class="breakdown"><div class="breakdown-head"><h3>${ico('ChartNoAxesColumn',18)}${group?'队员贡献':'技能对比'}</h3><div class="segments">${['当前角色','队伍合计'].map((t,i)=>btn('mode:'+i,t,group===!!i?'active':'')).join('')}</div></div>
@@ -294,7 +301,7 @@ function details(){
       ${v.additions.map(a=>'<p class="extra-result">'+esc(a.name)+' × '+a.count+'　追加期望 +'+n(a.expected)+'</p>').join('')}
       ${v.notes.map(t=>`<p>${esc(t)}</p>`).join('')}
       <div class="factor-grid">${factors.map(([t,x])=>`<div><small>${t}</small><b>${x}</b></div>`).join('')}</div>
-      <div class="target-row"><span>单次命中</span><span>基础值</span><span>追加期望</span><span>期望伤害</span></div>
+      <div class="target-row"><span>${v.replacesMain?'主出手未另计':'单次命中'}</span><span>基础值</span><span>追加期望</span><span>期望伤害</span></div>
       ${v.targets.map((a,j)=>`<div class="target-row"><span>${j?'目标 '+(j+1):'主目标'}</span><b>${n(a.raw)}</b><b>${n(a.fixed+a.pure)}</b><em>${n(a.expected)}</em></div>`).join('')}
       <details><summary>已计入的条件效果</summary>${v.effects.filter(x=>x.on).map(x=>`<p>${esc(team()[x.owner].id)} · ${esc(x.name)}　${esc(x.desc)}</p>`).join('')||'<p>无</p>'}</details>
       ${warnings(v)}</section>`
@@ -472,6 +479,16 @@ document.addEventListener('change',e=>{
  switch(base){
   case 'amp':case 'amp2':member()[base]=+value;break;
   case 'buffTarget':state().buffTarget=+value;break;
+  case 'mainFocus':sourceMember().focus=+value;break;
+  case 'eventFocus':{
+   const m=sourceMember();ruleConfig(m,E.rules(m)[+key]).focus=+value;break;
+  }
+  case 'duration':{
+   const m=sourceMember(),x=timingList(m)[+key];
+   if(x.type==='custom')m.added[x.index].turns=+value;
+   else {m.timers??={};if(+value)m.timers[x.id]=+value;else delete m.timers[x.id]}
+   break;
+  }
   case 'eBranch':case 'eStage':{
    const m=sourceMember(),k=TurnEffects.dreamKey;
    m.conditions[k]={rank:1,stacks:4,...m.conditions[k],on:true,[base==='eBranch'?'rank':'stacks']:+value};break;

@@ -651,3 +651,7 @@ h1,h2,h3,h4,.who strong,.title-button{font-family:var(--serif);font-weight:700}
 .round-nav .minor{padding:5px 12px}
 .dream-row .select select{max-width:100%;text-overflow:ellipsis}
 .dream-row .select:not(:first-child){width:88px}
+.enemy-distribution{display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.enemy-distribution b{color:var(--gold);font-weight:500}
+[data-section=timing] .buff-ctrl .select{width:112px}
+[data-section=events] .buff-ctrl:has(.select+.select){flex-wrap:wrap;max-width:100%}

@@ -5,11 +5,13 @@ const native=new Set(['拢于心潮间','科学编舞法','艺术原子能','光
 const utility=new Set(['黎明将到来','崭新一页','步此苦旅','笑语欢声','自由的心','必要的记录','好奇心宝贝','第二次生命','示我以真']);
 const heroes=[],cards=[],dreams=[],state=E.preset();
 const T=require('./events'),catalog=require('./euphoria.json');
+state.enemy.count=3;
 let cases=0,amps=0,withDamage=0,bodyCount=0;
 function exercise(m){
- const seen=new Set();
+ const seen=new Set(),casts=new Set();
  for(const r of E.rules(m)){
   assert(!seen.has(r.id),m.id+' '+r.id);seen.add(r.id);
+  if(r.event?.cast){assert(!casts.has(r.event.cast),m.id+' '+r.name);casts.add(r.event.cast)}
   m.conditions[r.id]={on:true,stacks:r.max,rank:r.tiers};
  }
  for(const r of E.rules(m)){
@@ -20,6 +22,7 @@ function exercise(m){
   m.skill=skill.id;
   const x=E.calc(state);
   assert([x.normal,x.critical,x.expected,...Object.values(x.stats)].every(Number.isFinite),m.id+' '+m.cube+' '+skill.name);
+  assert(Math.abs(E.perEnemy(x,2).reduce((sum,n)=>sum+n,0)-E.repeated(x,2))<Math.max(1,E.repeated(x,2))*1e-8,m.id+' '+skill.name);
   cases++;
  }
 }
@@ -35,8 +38,8 @@ for(const id of Object.keys(db.chars)){
  }
  for(const [j,branch] of (catalog[id]||[]).entries()){
   const special=new Set();
-  for(let stage=1;stage<=4;stage++){
-   const m=E.member(id);m.portrait=5;m.rank=3;
+  for(const portrait of (branch.portraits?[0,1,2,3,4,5]:[5]))for(let stage=1;stage<=4;stage++){
+   const m=E.member(id);m.portrait=portrait;m.rank=3;
    m.conditions[T.dreamKey]={on:true,rank:j+1,stacks:stage};
    for(const r of E.rules(m))if(['dream','turn','event'].includes(r.group)&&!r.event?.generic)special.add(r.name);
    exercise(m);
@@ -83,6 +86,14 @@ ${heroes.join('\n')}
 |角色|分支|条件与追击|
 |---|---|---|
 ${dreams.join('\n')}
+
+## 狂想塑造
+
+以下分支用专属塑造替换原效果，按零至五塑逐阶检查。其余沿用普通塑造。三目标检查覆盖伤害分配总和与重复技能入口，不代表每个倍率都经过实战验证。
+
+|角色|分支|专属塑造数|
+|---|---|---|
+${Object.entries(catalog).flatMap(([id,list])=>list.filter(b=>b.portraits).map(b=>'|'+[id,b.name,b.portraits.length].join('|')+'|')).join('\n')}
 
 ## 心相
 

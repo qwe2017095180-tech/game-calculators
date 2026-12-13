@@ -638,7 +638,6 @@ const body={
  "格林杜尔": [
   {"name":"群体增强","stats":{"dmg":[30,40,50]},"target":"team"},
   {"name":"勇士尘酿鹰·仅额外行动","stats":{"dmg":[15,20,25]},"target":"team","portraits":{"4":{"dmg":[30,40,50]}}},
-  {"name":"无影猎手·勇士尘酿鹰追击","stats":{"multBonus":[80,120,200]},"filter":"s1","byRank":true,"portraits":{"3":{"multBonus":[160,240,400]}}}
  ],
  "波泽蒂": [
   {"name":"可塑黏土","stats":{"crit":3,"cd":6},"max":15},
@@ -752,10 +751,8 @@ const body={
   {"name":"目标状态异常","stats":{"ult":10}},
   {"name":"本次仪式","stats":{"ult":10}},
   {"name":"明昧","stats":{"crit":25},"max":20,"target":"team"},
-  {"name":"中毒结算次数","stats":{"pureAtk":30},"max":99}
  ],
  "苏芙比": [
-  {"name":"中毒结算次数","stats":{"pureAtk":30},"max":99,"portraits":{"2":{"pureAtk":40},"5":{"pureAtk":50}}}
  ],
  "先驱者": [
   {"name":"热忱之选","stats":{"crit":20,"cd":20},"portraits":{"5":{"crit":30,"cd":30}}},
@@ -879,7 +876,9 @@ function rules(m,db){
  const rows=[];
  function push(def,cube='',percentages=[]){
   const id=def.legacy?'心相·'+cube+' · '+def.legacy:(cube?'心相·'+cube:'本体')+'·'+(def.branch?def.branch+'·':'')+def.name;
-  const cfg=m.conditions?.[id]||{},base={...def.stats};
+  const legacy=def.event&&({'勇士尘酿鹰 · 独立追击':'无影猎手·勇士尘酿鹰追击','中毒 · 回合末':'中毒结算次数'})[def.name];
+  const prior=legacy&&m.conditions?.['本体·'+legacy];
+  const cfg=m.conditions?.[id]||(prior?.on?{...prior,rank:m.rank}:{}),base={...def.stats};
   for(const [p,d] of Object.entries(def.portraits||{}))if(has(m,+p))Object.assign(base,d);
   const tiers=Math.max(def.options?.length||1,...Object.values(base).map(x=>Array.isArray(x)?x.length:1));
   const rank=limit(def.byRank?m.rank:cfg.rank,tiers);

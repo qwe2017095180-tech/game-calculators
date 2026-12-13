@@ -74,10 +74,12 @@ function options(m){
     '词的意象':[4,150,225,375],'乘隙而入':[3,220,280,450],'发条鼠患':[4,135,200,325]
    }[name];
    if(custom&&has(m,custom[0]))mult=custom[rank];
-   if(!recommended[m.id])c.portray.forEach((line,j)=>{
+   const alternate=B.T.dream(m);
+   if(!recommended[m.id]&&!(alternate.stage&&alternate.branch.portraits))c.portray.forEach((line,j)=>{
     const match=portraitMatch(line);
     if(has(m,j+1)&&match&&match[1]===name&&match[2].split('/').length===max)mult=Number(match[2].split('/')[rank-1]);
    });
+   mult=B.T.printedRatio(m,s.id,rank,mult,has);
    if(name==='未来，近在咫尺')mult=B.counterRatio(m);
    if(name==='荒唐的目击证词')mult=has(m,5)?800:has(m,1)?725:650;
    if(name==='扑捉夜色的生灵'&&has(m,1))mult=800;
@@ -116,7 +118,7 @@ function panel(m){
  return s;
 }
 
-function calc(state,index=0,event=null){
+function calc(state,index=0,event=null,mainOrdinal=1){
  const dream=a=>{
   const d=B.T.dream(a);
   if(a.id==='梅兰妮'&&!a.conditions?.[B.T.dreamKey])d.stage=(state.params?.dream??1)?4:0;
@@ -130,7 +132,6 @@ function calc(state,index=0,event=null){
  if(stage<3&&m.id==='虚构集'){q.mono=Math.min(q.mono,20);q.chorus=Math.min(q.chorus,20)}
  const opt=options(m),s={...(opt.find(v=>v.id===m.skill)||opt[0])};
  if(event&&!event.cast)Object.assign(s,{id:event.filter||'follow',name:event.title,kind:event.kind||'incant',damage:event.damage||c.type,mult:event.mult[event.rank-1],targets:event.targets,manual:false,rank:event.rank});
- if(stage&&dream(m).branch.id===302502&&['s1','s2'].includes(s.id))s.mult=s.id==='s1'?320:240;
  const printed=s.mult;
  if(event?.bonus)s.mult+=event.bonus[event.rank-1]||0;
  if(m.override)Object.assign(s,m.override,{manual:true});
@@ -139,6 +140,10 @@ function calc(state,index=0,event=null){
  if(stage)notes.push('狂想 · '+dream(m).branch.name+' '+stage+' 阶，按启用的词条与专属公式结算。');
  if(!recommended[m.id]&&!hand)notes.push('按图鉴基础倍率和已配置的效果计算。请核对天赋、塑造和额外段，未计入的部分可在增益效果中补充。');
  const transfers=[];
+ const improv=name==='即兴咒语'||s.id==='improv',ordinal=event?.ordinal||mainOrdinal;
+ let stable=0,limited=0;
+ const isFollow=!!event||['chase','mother','s4'].includes(s.id)&&['阿尔古斯','塞梅尔维斯','诺谛卡'].includes(m.id);
+ const counter=!!event?.counter||s.id==='counterJ'||name==='未来，近在咫尺';
  let forcedAffinity=0,allyAffinity=0,extraMain=0,guaranteed=!!event?.guarantee&&event.guarantee===s.rank;
  const S=team.map(a=>panel(a)),v=S[index];
  for(const z of S)for(const k in labels)z[k]+=Number(state.extra?.[k]||0);
@@ -147,17 +152,30 @@ function calc(state,index=0,event=null){
  for(const [owner,a] of team.entries()){
    for(const row of [...rules(a),...B.customRules(a)]){
      if(!row.on||(hand&&row.intrinsic))continue;
+     if(row.special==='nerve'||row.special==='teeth'||row.special==='inspire'){
+      if(!improv)continue;
+      const cap=has(a,5)?5:has(a,2)?4:3;
+      if(row.special!=='inspire'){
+       limited=Math.max(limited,cap);
+       if(ordinal>cap)continue;
+      }
+      if(row.special==='nerve'){stable=Math.max(stable,has(a,5)?.5:has(a,2)?.4:.3);continue}
+     }
+     if(row.special==='paradox'&&s.id==='insight37'){stable=Math.max(stable,has(a,5)?.8:has(a,2)?.6:.4);continue}
+     if(row.event){if(!event&&mainOrdinal===1&&owner===index)pending.push(row);continue}
+     if((row.name.includes('仅额外行动')||row.name==='同乘·额外行动'&&rules(m).some(r=>r.event&&r.on)||row.name==='风速·力场下额外行动')&&!isFollow)continue;
+     if((row.name.includes('仅反击')||row.name==='新浪潮·反击')&&!counter)continue;
      if(row.special==='mushroom'&&rules(a).some(x=>x.on&&row.name.includes(x.name)&&x.group==='body'))continue;
      if(row.group==='dream'&&row.name.startsWith('即兴')&&name!=='即兴咒语'&&s.id!=='improv')continue;
-     if(row.event){if(!event&&owner===index)pending.push(row);continue}
      if(event&&!event.cast&&owner===index&&row.intrinsic)continue;
-     if(event?.filter==='extra37'&&owner===index&&row.name==='普通咒语强化')continue;
+     if(event&&['光晕·回合末结算','砍创·基础结算','灵魂溶剂·转化中毒','毒咒·基础结算'].includes(row.name))continue;
+     if(event&&!event.cast&&owner===index&&row.name==='普通咒语强化')continue;
      if(event?.filter==='interlude'&&owner===index&&row.name==='幕间曲或终曲')continue;
      for(const [j,z] of S.entries()){
        if(!B.applies(row,state,owner,j,s,db))continue;
        if(row.special==='excludeTarget'&&state.buffTarget===j)continue;
        if(row.boost&&j===index&&!hand){
-        baseBoosts.push(printed*row.boost/100);
+        baseBoosts.push(printed*row.boost/100*(row.special==='knight'?count*(event?.automatic?1:2):1));
         if(row.name==='双重底牌'||row.name==='永生之血达到三阶')guaranteed=true;
        }
        if(row.shareHP||row.special==='share37'||row.sumLife||row.poisonAtk){
@@ -313,7 +331,7 @@ function calc(state,index=0,event=null){
  for(const {owner,a,row,gain} of transfers.map(t=>{
    const {owner,a,row}=t,z=S[owner];
    const gain=row.shareHP?{hp:z.hp*row.shareHP/100}:
-    row.special==='share37'?{atk:Math.min(500,z.atk*.2)}:
+    row.special==='share37'?{atk:Math.min(has(a,3)?600:500,z.atk*(has(a,3)?.24:.2))}:
     row.sumLife?{pureAtk:S.reduce((sum,x)=>sum+x.hp,0)*row.sumLife/Math.max(1,v.atk)}:
     row.poisonAtk?{genesis:Math.floor(z.atk/100)*row.poisonAtk}:
     row.special==='ride'?{atk:z.atk*(has(a,5)?.08:.05)}:
@@ -331,7 +349,7 @@ function calc(state,index=0,event=null){
    const k=has(m,5)?6:has(m,2)?7:8;
    randomHits=Math.min(has(m,5)?30:has(m,2)?27:24,Math.floor(q.blood/k)*3);
    if(randomHits){randomHP=has(m,5)?.35:has(m,2)?.275:.25;hp=.5;mult=100;
-     notes.push('千万道伤痕 · '+randomHits+' 段随机攻击，每段以 '+round(100*randomHP)+'% 最大生命代替攻击，再对全体结算一次 50% 最大生命段。随机段按目标数均摊。');
+     notes.push('千万道伤痕 · '+randomHits+' 段随机攻击，每段以 '+round(100*randomHP)+'% 最大生命代替攻击，再对全体结算一次 50% 最大生命段。随机段'+(m.focus>0&&m.focus<=count?'集中在目标 '+m.focus:'按目标数均摊')+'。');
    }else{mult=500;bonusHP=has(m,2)?.5:.25;notes.push('薪血不足一组，按千万个春天的攻击段与生命追加段计算。')}
    break;
  }
@@ -402,7 +420,8 @@ function calc(state,index=0,event=null){
  const afflatus=genesis?1:forcedAffinity||(isStrong?1.3+allyAffinity:1),final=Math.max(0,pct(v.final));
  const coefficient=dmg*might*afflatus*final*(event?.scale||1);
  const base=ratio=>Math.max(0,(ratio?ratio*v.hp+meal:v.atk)-defense);
- const extra=(extraLife?base(extraLife):0)+(bonusHP?base(bonusHP):0)+(randomHits?base(randomHP)*randomHits/count:0);
+ const extra=(extraLife?base(extraLife):0)+(bonusHP?base(bonusHP):0);
+ const focus=m.focus>0&&m.focus<=count?m.focus:0;
  if(v.multBonus&&!(event&&!event.cast&&event.pure!==undefined&&!printed)){
   mult=Math.max(0,mult+v.multBonus);
   notes.push('各命中目标追加倍率 '+round(v.multBonus)+'%，计入技能倍率。');
@@ -413,12 +432,18 @@ function calc(state,index=0,event=null){
  if(v.pureDef)notes.push('本次现实防御 '+round(v.def)+'，按 '+round(v.pureDef)+'% 换算。');
  if(pure)notes.push('每个命中目标另外结算 '+round(pure)+' 本源创伤'+(canCrit?'，可暴击。':'，不暴击。'));
  const targets=Array.from({length:Math.min(s.targets,count)},(_,j)=>{
-  const k=(mult+(j?0:main))/100,x=base(hp)*k+extra,y=Math.max(0,stored*(j?.5:1)+v.flat);
+  const k=(mult+(j?0:main))/100,x=base(hp)*k+extra+(randomHits?base(randomHP)*randomHits*(focus?Number(j===focus-1):1/count):0),y=Math.max(0,stored*(j?.5:1)+v.flat);
   return {raw:x,fixed:y,pure:pure*(canCrit?crit:1),mult:k*100,
     normal:x*coefficient+y+pure,critical:x*coefficient*critFactor+y+pure*(canCrit?critFactor:1),expected:x*coefficient*crit+y+pure*(canCrit?crit:1)};
  });
  s.mult=mult+main;
+ if(stable)for(const target of targets){
+  target.fixed+=target.expected*stable;
+  for(const k of ['normal','critical','expected'])target[k]*=1+stable;
+ }
  const sum=k=>targets.reduce((a,x)=>a+x[k],0);
+ const replacesMain=!hand&&pending.some(r=>r.event.exclusive&&r.event.cast===s.id);
+ if(replacesMain)notes.push('当前出手已列入追击次数，仅计入下方追加总额。');
  const additions=[];
  for(const row of pending){
   const def=row.event,rank=Math.min(row.rank,def.mult.length);
@@ -434,18 +459,43 @@ function calc(state,index=0,event=null){
    continue;
   }
   const part=calc(next,index,{...def,rank,title:row.name});
-  additions.push({name:row.name,count:row.stacks,normal:part.normal*row.stacks,critical:part.critical*row.stacks,expected:part.expected*row.stacks});
+  const first=part.limited?Math.min(row.stacks,part.limited):row.stacks,rest=row.stacks-first;
+  const tail=rest?calc(next,index,{...def,rank,title:row.name,ordinal:first+1}):part;
+  const subtotal=k=>part[k]*first+tail[k]*rest;
+  const distribution=Array(count).fill(0);
+  const pick=m.conditions[row.id]?.focus||0,focus=pick<=count?pick:0;
+  part.targets.forEach((t,j)=>{
+   const value=t.expected*first+tail.targets[j].expected*rest;
+   const min=def.random==='second'?1:0;
+   if(def.random&&j===min){
+    if(focus>min)distribution[focus-1]+=value;
+    else for(let i=min;i<count;i++)distribution[i]+=value/(count-min);
+   }else distribution[j]+=value;
+  });
+  additions.push({name:row.name,count:row.stacks,normal:subtotal('normal'),critical:subtotal('critical'),expected:subtotal('expected'),distribution});
  }
- const total=k=>sum(k)+additions.reduce((n,a)=>n+a[k],0);
- return {normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,warnings,notes,skill:s,
+ const distribution=Array(count).fill(0);
+ targets.forEach((t,i)=>distribution[i]=t.expected);
+ if(!event&&improv&&count>1){
+  const choice=m.focus||0;
+  distribution.fill(0);
+  if(choice>0&&choice<=count)distribution[choice-1]=sum('expected');
+  else distribution.fill(sum('expected')/count);
+ }
+ if(replacesMain)distribution.fill(0);
+ const total=k=>(replacesMain?0:sum(k))+additions.reduce((n,a)=>n+a[k],0);
+ const postLimit=!event&&mainOrdinal===1&&limited&&!replacesMain?calc(state,index,null,limited+1):null;
+ return {postLimit,limited,distribution,replacesMain,normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,warnings,notes,skill:s,
   factors:{raw:targets[0].raw,dmg,crit,might,afflatus,final},defense,hit};
 }
 function repeated(x,count,key='expected'){
  const events=x.additions.reduce((sum,a)=>sum+a[key],0);
- return (x[key]-events)*count+events;
+ const tail=x.postLimit?Math.max(0,count-x.limited):0;
+ return (x[key]-events)*(count-tail)+(x.postLimit?.[key]||0)*tail+events;
 }
 function nextRound(state,counts){
  const next=JSON.parse(JSON.stringify(state)),q=next.params,lines=[];
+ next.team.forEach(B.T.migrate);
  const all=next.team.map(a=>rules(a));
  const r=(i,name)=>all[i].find(a=>a.name===name);
  const n=a=>a?.on?a.stacks:0;
@@ -464,8 +514,8 @@ function nextRound(state,counts){
  }
  const ult=next.team.map((m,i)=>{
   const s=options(m).find(s=>s.id===m.skill);
-  const hits=all[i].filter(x=>x.event?.cast==='s0'&&x.on&&ch(m).skills.some(y=>y.id==='s0'&&y.ult));
-  return {casts:(s?.kind==='ult'?counts[i]:0)+hits.reduce((a,x)=>a+x.stacks,0),single:ch(m).skills.find(x=>x.ult)?.desc[0].includes('单体攻击')};
+  const hits=all[i].filter(x=>x.event?.cast==='s0'&&!x.event.exclusive&&x.on&&ch(m).skills.some(y=>y.id==='s0'&&y.ult));
+  return {casts:(s?.kind==='ult'&&m.id!=='新巴别塔'?counts[i]:0)+hits.reduce((a,x)=>a+x.stacks,0),single:ch(m).skills.find(x=>x.ult)?.desc[0].includes('单体攻击')};
  });
  for(const [i,m] of next.team.entries()){
   const before=name=>n(r(i,name)),add=(name,delta)=>write(i,r(i,name),before(name)+delta);
@@ -490,12 +540,49 @@ function nextRound(state,counts){
    const gained=(m.skill==='s1'?counts[i]*m.rank:0)+(r(i,'额外释放 · 裁风')?.rank||1)*before('额外释放 · 裁风')+before('戮力同心 · 断金');
    write(i,r(i,'羽刃'),(ult[i].casts?0:before('羽刃'))+gained*(has(m,4)?2:1));
   }
-  for(const row of all[i])if(row.on&&(row.event||['wine','fallen','bloodGain','burn'].includes(row.special)))write(i,row,0);
+  if(m.id==='未锈铠'&&B.T.dream(m).stage>=2){
+   for(const [id,title,label,tier] of [['s1','公义','公义 · 礼仪层数',2],['s2','荣耀','荣耀 · 礼仪层数',4]]){
+    const extra=r(i,'额外释放 · '+title),gain=rank=>(has(m,tier)?[10,12,14]:[8,10,12])[rank-1];
+    const gained=(m.skill===id?counts[i]*gain(m.rank):0)+(extra?.on?extra.stacks*gain(extra.rank):0);
+    write(i,r(i,label),(ult[i].casts?0:before(label))+gained);
+   }
+  }
+  for(const row of all[i])if(row.on&&!m.timers?.[row.id]&&(row.event||['wine','fallen','bloodGain','burn'].includes(row.special)))write(i,row,0);
+  // 只处理本轮已开启的项目。
+  for(const [key,left] of Object.entries(m.timers||{})){
+   const row=all[i].find(a=>a.id===key);
+   if(row&&!row.on||!row&&(key.startsWith('本体·')||m.off.includes(key)))continue;
+   const title=row?.name||key;
+   if(left>1){
+    m.timers[key]=left-1;
+    lines.push(`${m.id} · ${title} 剩余 ${left-1} 回合`);
+   }else{
+    if(row)m.conditions[key]={...m.conditions[key],on:false};
+    else m.off.push(key);
+    delete m.timers[key];
+    lines.push(`${m.id} · ${title} 到期关闭`);
+   }
+  }
+  for(const a of m.added||[])if(a.on&&a.turns){
+   a.turns--;
+   if(!a.turns)a.on=false;
+   lines.push(`${m.id} · ${a.name} ${a.turns?'剩余 '+a.turns+' 回合':'到期关闭'}`);
+  }
+
  }
  return {state:next,lines};
 }
 
-const api={nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
+function perEnemy(x,count=1){
+ const tail=x.postLimit?Math.max(0,count-x.limited):0;
+ const out=x.distribution.map((t,i)=>t*(count-tail)+(x.postLimit?.distribution[i]||0)*tail);
+ for(const a of x.additions){
+  if(a.distribution)a.distribution.forEach((v,j)=>out[j]+=v);
+  else for(let j=0;j<out.length;j++)out[j]+=a.expected/out.length;
+ }
+ return out;
+}
+const api={perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.RE=api;
 

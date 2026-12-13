@@ -309,3 +309,61 @@ test('镜头注脚跟随增幅，收到请回答的双满开关一次计足六�
  m.cube='收到请回答';m.amp=1;const before=calc(s);
  conditional(m,'双满额外加成·计六层');near(calc(s).stats.cd-before.stats.cd,12);
 });
+const T=require('./events.js');
+function unlock(m,stacks=4,rank=1){m.conditions[T.dreamKey]={on:true,stacks,rank}}
+test('追击按独立次数计入，常规出手为零也能单独结算',()=>{
+ const s=mixed(),m=s.team[0]=member('红弩箭'),initial=calc(s);
+ conditional(m,'侧风起飞 · 暴击追击',true,1,2);
+ const one=calc(s),hit=one.expected-initial.expected;
+ assert.ok(hit>0);
+ conditional(m,'侧风起飞 · 暴击追击',true,4,2);
+ const four=calc(s);near(E.repeated(four,3),3*initial.expected+4*hit);
+ near(E.repeated(four,0),4*hit);near(four.additions[0].expected,4*hit);
+});
+test('37 的补充算式独立结算，三阶狂想提升追击和普通咒语',()=>{
+ const s=mixed(),m=s.team[0]=member('37');conditional(m,'补充算式');
+ const base=calc(s);unlock(m,3);const after=calc(s);
+ near(after.targets[0].expected,2*base.targets[0].expected);
+ near(after.additions[0].expected,2.5*base.additions[0].expected);
+ m.conditions[T.dreamKey].on=false;near(calc(s).expected,base.expected);
+});
+test('酒浆按概率求期望，四塑可手选四层',()=>{
+ const s=mixed(),m=s.team[0]=member('曲娘');
+ const portion=rank=>{conditional(m,'更尽一杯 · 随机酒浆',true,1,rank);return calc(s).additions[0].expected};
+ near(portion(1),2.2*portion(2));m.portrait=4;near(portion(1),3.15*portion(2));near(portion(5),4*portion(2));
+});
+test('回合推进不改变原方案，数据迭代和羽刃只结转一次',()=>{
+ const s=mixed(),lucy=s.team[0]=member('露西'),cheng=s.team[1]=member('程和光');
+ lucy.portrait=3;cheng.skill='s1';cheng.rank=2;
+ conditional(lucy,'本回合敌方退场',true,2);conditional(cheng,'戮力同心 · 断金',true,3);
+ const input=JSON.stringify(s),next=E.nextRound(s,[0,1,0,0]).state;
+ assert.equal(JSON.stringify(s),input);assert.equal(calc(next,1).additions.length,0);
+ const stacks=(state,i,name)=>E.rules(state.team[i]).find(a=>a.name===name&&a.on).stacks;
+ assert.equal(stacks(next,0,'数据迭代'),4);assert.equal(stacks(next,1,'羽刃'),5);
+ assert.equal(stacks(E.nextRound(next,[0,0,0,0]).state,1,'羽刃'),5);
+});
+test('回合推进按单体与群体仪式结转，梅兰妮获得两层计划',()=>{
+ const s=preset(2);Object.assign(s.params,{mono:0,chorus:0,plan:0});
+ const next=E.nextRound(s,[0,1,1,0]).state;
+ assert.equal(next.params.mono,5);assert.equal(next.params.chorus,5);assert.equal(next.params.plan,2);
+});
+test('所有狂想分支逐阶检查，追击可单独开启，回合可推进',()=>{
+ const s=mixed();
+ for(const [id,branches] of Object.entries(require('./euphoria.json'))){
+  for(let branch=1;branch<=branches.length;branch++)for(let tier=1;tier<=4;tier++){
+   const m=s.team[0]=member(id);m.rank=3;m.portrait=5;unlock(m,tier,branch);
+   assert.equal(T.dream(m).branch.name,branches[branch-1].name);
+   const keys=new Set();
+   for(const row of E.rules(m)){
+    assert(!keys.has(row.id),id+row.id);keys.add(row.id);
+    if(row.level)assert.ok(row.level<=tier);
+    m.conditions[row.id]={on:true,stacks:row.max,rank:row.tiers};
+   }
+   for(const skill of options(m)){
+    m.skill=skill.id;const r=calc(s);
+    assert.ok([r.expected,r.normal,r.critical,...r.additions.map(a=>a.expected)].every(Number.isFinite),id+' '+skill.name);
+   }
+   E.nextRound(s,[1,1,1,1]);
+  }
+ }
+});

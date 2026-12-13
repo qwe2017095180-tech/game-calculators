@@ -132,7 +132,7 @@ function result(cfg=current){
   const {state:t,slot,mode,counts}=cfg;
   const group=t.team.map((_,i)=>E.calc(t,i)),focus=group[slot];
   const ret={...focus,focus,group};
-  if(mode==='team')for(const k of ['normal','critical','expected'])ret[k]=group.reduce((sum,x,i)=>sum+x[k]*counts[i],0);
+  if(mode==='team')for(const k of ['normal','critical','expected'])ret[k]=group.reduce((sum,x,i)=>sum+E.repeated(x,counts[i],k),0);
   return ret;
 }
 function presetLabel(){
@@ -252,7 +252,7 @@ function enemyUI(){
 }
 function damageUI(r){
   const group=current.mode==='team',m=member();
-  const rows=group?r.group.map((v,i)=>[team()[i].id,'pick:'+i,img('character',team()[i].id,'avatar'),v.expected*current.counts[i],i===current.slot,v.skill.name+' × '+current.counts[i]]):
+  const rows=group?r.group.map((v,i)=>[team()[i].id,'pick:'+i,img('character',team()[i].id,'avatar'),E.repeated(v,current.counts[i]),i===current.slot,v.skill.name+' × '+current.counts[i]]):
     options(m).map((s,i)=>{
       const active=s.id===m.skill;
       let v=r.focus;
@@ -266,6 +266,7 @@ function damageUI(r){
   const max=Math.max(1,...rows.map(d=>d[3]));
   return `<div class="banner"><div class="row banner-top"><h2>${star}期望伤害</h2><small>${group?'队伍合计':r.skill.damage+'创伤'}</small>${btn('details','计算明细'+ico('ChevronRight',14),'how')}</div>
     <div class="figure" aria-live="polite">${n(r.expected)}</div>
+    ${(group?r.group:[r]).flatMap(v=>v.additions).map(a=>'<div class="extra-result">'+esc(a.name)+' × '+a.count+'　+'+n(a.expected)+'</div>').join('')}
     <div class="extremes"><div>未暴击<strong>${n(r.normal)}</strong></div><i></i><div>全暴击<strong>${n(r.critical)}</strong></div></div></div>
     <div class="breakdown"><div class="breakdown-head"><h3>${ico('ChartNoAxesColumn',18)}${group?'队员贡献':'技能对比'}</h3><div class="segments">${['当前角色','队伍合计'].map((t,i)=>btn('mode:'+i,t,group===!!i?'active':'')).join('')}</div></div>
     ${rows.map(([name,act,icon,num,active,title],i)=>btn(act,icon+`<span class="label">${esc(name)}${group?' ×'+current.counts[i]:''}</span><span class="bar"><i style="width:${num/max*100}%"></i></span><strong>${n(num)}</strong>`,'damage-row'+(active?' active':''),title)).join('')}
@@ -290,6 +291,7 @@ function details(){
     const factors=[['主目标基础值',n(f.raw)],['有效防御',dp(v.defense)],['创伤倍率',dp(f.dmg,4)],['威力倍率',dp(f.might,4)],['灵感倍率',dp(f.afflatus)],['独立增伤倍率',dp(f.final)],['暴击期望倍率',dp(f.crit,4)],['有效暴击率',v.skill.damage==='本源'?'—':dp(v.hit*100)+'%']];
     return `<section class="math">${section(esc(team()[i].id)+' · '+esc(v.skill.name)+(current.mode==='team'?' × '+current.counts[i]:'') )}
       <p>${v.skill.damage}创伤 · ${v.skill.summary||'主目标倍率 '+dp(v.skill.mult,2)+'%'} · ${v.targets.length} 个目标</p>
+      ${v.additions.map(a=>'<p class="extra-result">'+esc(a.name)+' × '+a.count+'　追加期望 +'+n(a.expected)+'</p>').join('')}
       ${v.notes.map(t=>`<p>${esc(t)}</p>`).join('')}
       <div class="factor-grid">${factors.map(([t,x])=>`<div><small>${t}</small><b>${x}</b></div>`).join('')}</div>
       <div class="target-row"><span>单次命中</span><span>基础值</span><span>追加期望</span><span>期望伤害</span></div>
@@ -324,7 +326,7 @@ function help(){
  <p>点分类旁的「添加」可以输入额外加成。塑造词条只在等级足够且该塑造开启时生效，心相词条仅随对应心相生效。选择指定角色时，换人不会把加成交给新队员。选择「单体目标」则跟随面板上方的目标设置。</p>
  <h3>计算范围</h3>
  <p>默认使用角色满级基础面板、满级心相、0 塑与增幅 1。预设的部分增益按已触发或满层计算，请在「增益效果」按来源切换队员。选中辅助不会切换正在测算的角色。共鸣和调频请在对应角色的「个人修正与共鸣」中填写。</p>
- <p>队伍合计按指定出手次数相加，未模拟发牌、回合、资源循环、增益持续时间和全部追击。预设成员与配套心相已单独处理部分条件效果，其他角色按可识别的首段基础倍率估算，并匹配部分入场效果和塑造，心相面板常驻，条件效果需手动开关。标有「已配置」的塑造仅影响已写入的规则及对应手动加成。复杂追击和未配置的被动可按来源添加，避免与已计入的部分重复。</p>
+ <p>队伍合计按指定出手次数相加，未模拟发牌、回合、资源循环、增益持续时间和全部追击。预设成员与配套心相已单独处理部分条件效果，其他角色按可识别的首段基础倍率估算，并匹配部分入场效果和塑造，心相面板常驻，条件效果需手动开关。标有「已配置」的塑造仅影响已写入的规则及对应手动加成。追击次数按本次结算合计。推进回合会清空已结算的追加次数并保留持续条件，请按实战关闭过期效果。狂想中的资源生成、治疗、随机目标和行动顺序由玩家判断。</p>
  <p>现实与精神创伤分别扣对应防御。有效防御 = 防御 ×（1 − 减防）×（1 − 穿透）。普通攻击段基础值 =（攻击力或生命换算值 − 有效防御）× 倍率，最低为零。灵感克制乘 1.3。本源段默认忽略防御与暴击，37 和爱兹拉的附加本源可暴击。固定追加按每个命中目标加算。</p>
  <p>暴击率按暴击技巧 ÷ 30 换算，初始暴击创伤按 130% + 暴击技巧 ÷ 20 换算。两者分别扣除敌方抗暴率、暴击防御。有效暴击率限制在 0 至 100%。</p>
  <h3>资料与素材</h3>
@@ -400,6 +402,7 @@ function cleanConfig(value){
  if(!Array.isArray(t.team)||t.team.length!==4||new Set(t.team.map(m=>m.id)).size!==4)throw Error();
  const out=fresh(int(value.preset,0,2)),o=out.state;
  out.slot=int(value.slot,0,3);
+ if(Array.isArray(value.ledger))out.ledger=value.ledger.map(v=>number(v,0,Number.MAX_SAFE_INTEGER));
  out.mode=value.mode==='team'?'team':'single';
  out.counts=seq(4,0).map(i=>int(value.counts[i],0,99));
  const stat=(src,target)=>{for(const k in labels)target[k]=number(src[k]||0,-99999,99999)};
@@ -469,6 +472,10 @@ document.addEventListener('change',e=>{
  switch(base){
   case 'amp':case 'amp2':member()[base]=+value;break;
   case 'buffTarget':state().buffTarget=+value;break;
+  case 'eBranch':case 'eStage':{
+   const m=sourceMember(),k=TurnEffects.dreamKey;
+   m.conditions[k]={rank:1,stacks:4,...m.conditions[k],on:true,[base==='eBranch'?'rank':'stacks']:+value};break;
+  }
   case 'rTier':{
    const m=sourceMember(),row=E.rules(m)[+key];ruleConfig(m,row).rank=+value;break;
   }

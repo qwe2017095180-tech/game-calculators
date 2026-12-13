@@ -637,3 +637,17 @@ h1,h2,h3,h4,.who strong,.title-button{font-family:var(--serif);font-weight:700}
 .buff-line:has(.layer-controls) .grow{min-width:140px}
 .buff-line:has(.layer-controls) .buff-ctrl{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 @media(max-width:550px){.buff-line:has(.layer-controls) .grow{flex-basis:100%}}
+.dream-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.dream-row>:first-child{flex:1;min-width:128px;max-width:100%;color:var(--gold)}
+.dream-row select{width:100%;height:36px}
+.dream-desc{margin:12px 0;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.dream-desc summary{cursor:pointer;color:var(--gold)}
+.dream-desc .lit{color:#c5dcd2}
+.extra-result{font-size:13px;color:var(--gold);line-height:1.7}
+.buff-section h4{font-size:13px;color:var(--gold);margin:18px 0 6px}
+[data-section=events] .buff-ctrl .select{width:104px}
+.round-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;color:var(--gold);font-size:13px}
+.round-nav span{margin-right:auto}
+.round-nav .minor{padding:5px 12px}
+.dream-row .select select{max-width:100%;text-overflow:ellipsis}
+.dream-row .select:not(:first-child){width:88px}

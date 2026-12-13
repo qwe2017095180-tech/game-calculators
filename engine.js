@@ -32,8 +32,8 @@ const triggers=[
  ['赫多涅','reforge','手持复燃再燃',0,1,1,'','咒语区已有复燃再燃时，第十三项壮举额外造成 800% 现实创伤。'],
  ['@tool','spent','近期累计耗能',0,16,12,'点','用于圣歌应缄默、光之外的梦，假设持续时间内的有效叠层均保留。'],
  ['虚构集','moxie','仪式激情',5,10,10,'点','虚构集每额外消耗 1 点激情提高仪式威力。消耗 10 点时仪式威力加成翻倍。'],
- ['虚构集','mono','独白',0,20,10,'层','每层对主目标追加 50% 现实创伤，二塑后为 70%。'],
- ['虚构集','chorus','群像',0,20,10,'层','每层对全体追加强度为 25% 的现实创伤，二塑后为 35%。'],
+ ['虚构集','mono','独白',0,40,10,'层','每层对主目标追加 50% 现实创伤，二塑后为 70%。'],
+ ['虚构集','chorus','群像',0,40,10,'层','每层对全体追加强度为 25% 的现实创伤，二塑后为 35%。'],
  ['莫莉德尔','ready','战备',0,50,30,'层','20 层触发战备部署，30 层触发武装整修与仪式溢暴转化。'],
  ['莫莉德尔','etiquette','礼仪',0,100,6,'层','每层增加 3% 仪式暴击创伤。'],
  ['梅兰妮','plan','既定计划',0,6,6,'层','每层提供 12% 仪式威力。开启狂想后对全队生效并提供仪式双暴。'],
@@ -116,15 +116,30 @@ function panel(m){
  return s;
 }
 
-function calc(state,index=0){
+function calc(state,index=0,event=null){
+ const dream=a=>{
+  const d=B.T.dream(a);
+  if(a.id==='梅兰妮'&&!a.conditions?.[B.T.dreamKey])d.stage=(state.params?.dream??1)?4:0;
+  return d;
+ };
+ const stage=dream(state.team[index]).stage;
+ const baseBoosts=[],pending=[];
+ let extraLife=0;
+
  const {team,enemy:e}=state,m=team[index],c=ch(m),q={...defaults,...state.params};
+ if(stage<3&&m.id==='虚构集'){q.mono=Math.min(q.mono,20);q.chorus=Math.min(q.chorus,20)}
  const opt=options(m),s={...(opt.find(v=>v.id===m.skill)||opt[0])};
+ if(event&&!event.cast)Object.assign(s,{id:event.filter||'follow',name:event.title,kind:event.kind||'incant',damage:event.damage||c.type,mult:event.mult[event.rank-1],targets:event.targets,manual:false,rank:event.rank});
+ if(stage&&dream(m).branch.id===302502&&['s1','s2'].includes(s.id))s.mult=s.id==='s1'?320:240;
+ const printed=s.mult;
+ if(event?.bonus)s.mult+=event.bonus[event.rank-1]||0;
  if(m.override)Object.assign(s,m.override,{manual:true});
  const name=s.name,ult=s.kind==='ult',hand=!!m.override,carry=index===state.buffTarget;
  const count=cap(e.count,1,5),effects=[],warnings=[],notes=[];
+ if(stage)notes.push('狂想 · '+dream(m).branch.name+' '+stage+' 阶，按启用的词条与专属公式结算。');
  if(!recommended[m.id]&&!hand)notes.push('按图鉴基础倍率和已配置的效果计算。请核对天赋、塑造和额外段，未计入的部分可在增益效果中补充。');
  const transfers=[];
- let forcedAffinity=0,allyAffinity=0,extraMain=0,guaranteed=false;
+ let forcedAffinity=0,allyAffinity=0,extraMain=0,guaranteed=!!event?.guarantee&&event.guarantee===s.rank;
  const S=team.map(a=>panel(a)),v=S[index];
  for(const z of S)for(const k in labels)z[k]+=Number(state.extra?.[k]||0);
  const describe=d=>Object.entries(d).map(([k,n])=>labels[k]+' '+(n>=0?'+':'')+round(n)+(['atk','hp','flat','def'].includes(k)?'':'%')).join(' · ');
@@ -132,8 +147,23 @@ function calc(state,index=0){
  for(const [owner,a] of team.entries()){
    for(const row of [...rules(a),...B.customRules(a)]){
      if(!row.on||(hand&&row.intrinsic))continue;
+     if(row.special==='mushroom'&&rules(a).some(x=>x.on&&row.name.includes(x.name)&&x.group==='body'))continue;
+     if(row.group==='dream'&&row.name.startsWith('即兴')&&name!=='即兴咒语'&&s.id!=='improv')continue;
+     if(row.event){if(!event&&owner===index)pending.push(row);continue}
+     if(event&&!event.cast&&owner===index&&row.intrinsic)continue;
+     if(event?.filter==='extra37'&&owner===index&&row.name==='普通咒语强化')continue;
+     if(event?.filter==='interlude'&&owner===index&&row.name==='幕间曲或终曲')continue;
      for(const [j,z] of S.entries()){
        if(!B.applies(row,state,owner,j,s,db))continue;
+       if(row.special==='excludeTarget'&&state.buffTarget===j)continue;
+       if(row.boost&&j===index&&!hand){
+        baseBoosts.push(printed*row.boost/100);
+        if(row.name==='双重底牌'||row.name==='永生之血达到三阶')guaranteed=true;
+       }
+       if(row.shareHP||row.special==='share37'||row.sumLife||row.poisonAtk){
+        if(j===index)transfers.push({owner,a,row});
+        continue;
+       }
        if(row.special==='main'){
         if(j===index)extraMain+=row.values.multBonus;
        }else if(row.special==='allyAffinity'){
@@ -172,7 +202,7 @@ function calc(state,index=0){
     const stat={'造成伤害':'dmg','暴击创伤':'cd','攻击':'atkPct','攻击力':'atkPct','最大生命':'hpPct','暴击率':'crit','穿透率':'pen'}[match[1]];
     effect(i,'角色','洞悉 · 入场',{[stat]:Number(match[2])},z);
   }
-  if(a.id==='诺谛卡')effect(i,'角色','暖意',{hpPct:q.warm*(has(a,1)?3:2)},z);
+  if(a.id==='诺谛卡')effect(i,'角色','暖意',{hpPct:q.warm*(has(a,1)?3:2),...(dream(a).stage?{dmg:q.warm}:{})},z);
   if(a.id==='爱丝琳')effect(i,'角色','请勿回头 · 自身',{hpPct:has(a,4)?30*Math.min(q.aisHp,2):12*q.aisHp},z);
   for(const [id,amp] of equipment(a)){
    const cube=db.psychubes[id],d=cube?.desc[amp-1]||'';
@@ -219,12 +249,12 @@ function calc(state,index=0){
    if(active(berry,'角色','影子行头',shadowAt(index)))S.forEach((z,j)=>{const d=shadowAt(j);for(const k in d)z[k]+=d[k]});
  }
  for(const [i,a] of team.entries()){
-  const own=i===index;
+  const own=i===index,eu=dream(a).stage;
   const fx=(key,x)=>effect(i,'角色',key,x);
   switch(a.id){
    case '塞梅尔维斯':
     fx('血红之域',{dmg:Math.min(8,Math.floor(q.loss/10))*(has(a,1)?7.5:5)});
-    fx('好手段',{dmg:[15,20,30][q.freshRank-1]+(carry?10:0),crit:carry?15:0});break;
+    fx('好手段',{dmg:[15,20,30][q.freshRank-1]+(carry?(eu>=2?20:10):0),crit:carry?(eu>=2?20:15):0,...(eu>=2&&carry?{cd:20}:{})});break;
    case '爱丝琳':{
     if(carry)fx('共食 · 友方',{dmg:has(a,2)?45:30});
     const up=(has(a,2)?20:15)*(1+q.snack);
@@ -262,15 +292,15 @@ function calc(state,index=0){
     if(tool(m))fx('熔岩伤痕',{dmg:has(a,4)?16:8});break;
    }
    case '虚构集':if(own&&ult){
-    fx('额外激情',{ult:(q.moxie-5)*(has(a,5)?6:3)});
+    fx('额外激情',{ult:(q.moxie-5)*(has(a,5)?6:3)*(eu>=2?2:1)});
     mightDouble=q.moxie===10&&!a.off.includes('角色·额外激情');
    }break;
    case '莫莉德尔':
-    if(ult&&q.ready>=20)fx('战备部署',{dmg:q.ready*(has(a,2)?2.5:2)});
+    if(ult&&q.ready>=20)fx('战备部署',{dmg:q.ready*(has(a,2)?2.5:2)*(eu>=2?1.2:1)});
     if(ult&&q.etiquette)fx('礼仪 · 暴击创伤',{cd:3*q.etiquette});
-    if(q.ready>=30&&active(i,'角色','武装整修',{crit:has(a,2)?40:30})){v.crit+=has(a,2)?40:30;if(ult)overflow=Math.max(overflow,1)}
+    if(q.ready>=30&&active(i,'角色','武装整修',{crit:(has(a,2)?40:30)*(eu>=2?1.2:1)})){v.crit+=(has(a,2)?40:30)*(eu>=2?1.2:1);if(ult)overflow=Math.max(overflow,1)}
     break;
-   case '梅兰妮':if(ult&&(own||q.dream))fx('既定计划',{crit:q.dream?6*q.plan:0,cd:q.dream?6*q.plan:0,ult:12*q.plan});break;
+   case '梅兰妮':if(ult&&(own||eu>=2))fx('既定计划',{crit:eu>=2?6*q.plan:0,cd:eu>=2?6*q.plan:0,ult:12*q.plan});break;
    case '纳西索斯':
     if(ult&&q.ripples)fx('涟漪',{crit:has(a,5)?40:has(a,2)?30:20,cd:has(a,5)?100:has(a,2)?80:60});
     fx('无酒精畅饮',{ult:(has(a,5)?50:has(a,1)?40:30)*(1+.05*q.pond)});break;
@@ -282,7 +312,11 @@ function calc(state,index=0){
  // 先快照来源面板，避免转赠效果互相放大。
  for(const {owner,a,row,gain} of transfers.map(t=>{
    const {owner,a,row}=t,z=S[owner];
-   const gain=row.special==='ride'?{atk:z.atk*(has(a,5)?.08:.05)}:
+   const gain=row.shareHP?{hp:z.hp*row.shareHP/100}:
+    row.special==='share37'?{atk:Math.min(500,z.atk*.2)}:
+    row.sumLife?{pureAtk:S.reduce((sum,x)=>sum+x.hp,0)*row.sumLife/Math.max(1,v.atk)}:
+    row.poisonAtk?{genesis:Math.floor(z.atk/100)*row.poisonAtk}:
+    row.special==='ride'?{atk:z.atk*(has(a,5)?.08:.05)}:
     row.special==='empathy'?{atk:z.hp*(has(a,3)?.30:.20)*row.rank/4*(has(a,1)?.13:.10)}:
     row.special==='shareCd'?{cd:z.cd*(has(a,2)?.15:.10)}:
     {dmg:Math.min(has(a,2)?90:78,Math.max(0,z.dmg)*(has(a,2)?1.6:1.4))};
@@ -305,7 +339,7 @@ function calc(state,index=0){
  case '地母之口':bonusHP=has(m,3)?.25:.15;break;
  case '献身于裂隙':hp=[.1,.15,.25][s.rank-1]*(has(m,4)?2:1);mult=(team.length+count)*50;break;
  case '扑捉夜色的生灵':case '“一，二，三”':case '午夜恶作剧':hp=.2;break;
- case '真实显露':mult+=q.lossN*(has(m,5)?60:has(m,2)?45:30);break;
+ case '真实显露':if(stage>=3)extraLife=.3;mult+=q.lossN*(has(m,5)?60:has(m,2)?45:30);break;
  case '尤里卡时刻':{
   const k=[6,9,12].filter(x=>q.energy>=x).length;
   mult=(2600+q.energy*260+1300*k)*(has(m,1)?1.6:1);notes.push('消耗 '+q.energy+' 点交感能量，触发 '+k+' 档强化。岩、星两种灵感均可触发克制。');break;
@@ -318,17 +352,39 @@ function calc(state,index=0){
  case '以荣光铸就':mult=(has(m,3)?800:500)+(m.off.includes('角色·赫赫之光')?0:500);break;
  case '下现实主义迷宫':{
    const base=has(m,5)?650:has(m,3)?550:450;
-   mult=base+q.chorus*(has(m,2)?35:25);main=base+q.mono*(has(m,2)?70:50);
+   mult=base*(stage>=2?2:1)+q.chorus*(has(m,2)?35:25)*(stage>=3?2:1);
+   main=base*(stage>=2?2:1)+q.mono*(has(m,2)?70:50)*(stage>=3?2:1);
+   if(stage>=3)v.dmg+=q.chorus+q.mono;
    notes.push('群像 '+q.chorus+' 层，全体倍率 '+mult+'%。独白 '+q.mono+' 层，主目标另加 '+main+'%。'+(mightDouble?'消耗 10 点激情，仪式威力加成翻倍。':''));
    break;
  }
- case '不再迷失的归途者':mult=(has(m,4)?500:400)+(has(m,5)?600:300);notes.push('按主动释放仪式计算。');break;
+ case '不再迷失的归途者':mult=(has(m,4)?500:400)+(event?.counter&&stage<3?0:has(m,5)?600:300);notes.push(event?.counter?'按反击仪式计算。':'按主动释放仪式计算。');break;
  }
+ if(baseBoosts.length&&!hand)notes.push('狂想追加倍率 '+round(baseBoosts.reduce((sum,x)=>sum+x,0))+'%。');
  if(hand)notes.push('已使用自定义倍率，覆盖默认附加段。');
  if(s.manual&&!hand)warnings.push('没有识别到可用的直接攻击，可调整倍率后估算。');
  if(ult&&m.id==='诺谛卡'&&!hand)s.summary=randomHits?randomHits+' 段随机攻击 + 全体终击':'千万个春天';
  if(meal&&(hp||bonusHP))notes.push('每段以最大生命替代攻击时，计入饱餐致意的额外攻击 '+round(meal)+'。');
+ if(!hand){
+  if(name==='苦痛的盘桓'&&stage>=2)bonusHP*=1.1;
+  if(name==='献身于裂隙'&&stage>=2)mult*=1.5;
+  if(name==='地母之口'&&stage>=4)bonusHP*=1.15;
+  if(name==='神圣之尤伊克'&&stage>=3&&hp){mult*=1.15;randomHits*=1.15}
+  if(name==='荒唐的目击证词'&&stage>=3)mult+=q.plan*50;
+  mult+=baseBoosts.reduce((a,b)=>a+b,0);
+ }
  main+=extraMain;
+ if(event?.repeat){
+  const scale=event.repeat>=3?1:.5;
+  mult+=printed*scale;
+  if(event.repeat>=2)for(const row of rules(m))if(row.on){
+   if(row.name==='戏剧性时刻 · 目标异常种数')mult+=row.values.multBonus*scale;
+   if(row.name==='目标异常层数')v.pen+=row.values.pen*scale;
+  }
+ }
+ if(event?.average||name==='即兴咒语'){
+  for(const key of ['atk','cd','crit','dmg','pen','incant'])v[key]=S.reduce((total,a)=>total+a[key],0)/S.length;
+ }
  const strong={'木':'星','星':'岩','岩':'兽','兽':'木','灵':'智','智':'灵'};
  const el=name==='聚合射线'?'岩':name==='迈向群星'?'星':c.afflatus;
  const isStrong=el.split('/').some(x=>strong[x]===e.afflatus);
@@ -340,17 +396,20 @@ function calc(state,index=0){
  const critFactor=genesis?1:Math.max(1,(v.cd-e.critDef)/100);
  const crit=1+hit*(critFactor-1);
  const dmg=Math.max(0,genesis?pct(v.genesis):pct(v.dmg-e.reduce));
- const might=genesis?1:Math.max(0,pct((ult?v.ult*(mightDouble?2:1):v.incant)+(tool(m)?v.tool:0)));
+ const both=stage>=2&&m.id==='未锈铠'||stage>=1&&dream(m).branch?.id===303201||stage>=4&&m.id==='露西';
+ const other=ult?(stage>=3&&m.id==='贝丽尔'?v.incant:0):both?v.ult:0;
+ const might=genesis?1:Math.max(0,pct((ult?v.ult*(mightDouble?2:1):v.incant)+other+(tool(m)?v.tool:0)));
  const afflatus=genesis?1:forcedAffinity||(isStrong?1.3+allyAffinity:1),final=Math.max(0,pct(v.final));
- const coefficient=dmg*might*afflatus*final;
+ const coefficient=dmg*might*afflatus*final*(event?.scale||1);
  const base=ratio=>Math.max(0,(ratio?ratio*v.hp+meal:v.atk)-defense);
- const extra=(bonusHP?base(bonusHP):0)+(randomHits?base(randomHP)*randomHits/count:0);
- if(v.multBonus){
+ const extra=(extraLife?base(extraLife):0)+(bonusHP?base(bonusHP):0)+(randomHits?base(randomHP)*randomHits/count:0);
+ if(v.multBonus&&!(event&&!event.cast&&event.pure!==undefined&&!printed)){
   mult=Math.max(0,mult+v.multBonus);
   notes.push('各命中目标追加倍率 '+round(v.multBonus)+'%，计入技能倍率。');
  }
- const pure=Math.max(0,(v.atk*v.pureAtk+v.hp*v.pureHp+v.def*v.pureDef)/100)*Math.max(0,pct(v.genesis))*final;
- const canCrit=!genesis&&(['37','爱兹拉'].includes(m.id)||m.id==='蓝手帕'&&ult);
+ if(event?.pure)v.pureAtk+=event.pure;
+ const pure=Math.max(0,(v.atk*v.pureAtk+v.hp*v.pureHp+v.def*v.pureDef)/100)*Math.max(0,pct(v.genesis))*final*(event?.scaleMight?might:1);
+ const canCrit=!genesis&&(event?.canCrit||['37','爱兹拉'].includes(m.id)||m.id==='蓝手帕'&&ult);
  if(v.pureDef)notes.push('本次现实防御 '+round(v.def)+'，按 '+round(v.pureDef)+'% 换算。');
  if(pure)notes.push('每个命中目标另外结算 '+round(pure)+' 本源创伤'+(canCrit?'，可暴击。':'，不暴击。'));
  const targets=Array.from({length:Math.min(s.targets,count)},(_,j)=>{
@@ -360,10 +419,83 @@ function calc(state,index=0){
  });
  s.mult=mult+main;
  const sum=k=>targets.reduce((a,x)=>a+x[k],0);
- return {normal:sum('normal'),critical:sum('critical'),expected:sum('expected'),targets,stats:v,effects,warnings,notes,skill:s,
+ const additions=[];
+ for(const row of pending){
+  const def=row.event,rank=Math.min(row.rank,def.mult.length);
+  const actor={...m,override:null,skill:def.cast||m.skill,rank:Math.min(3,rank)};
+  const next={...state,team:team.map((a,i)=>i===index?actor:a)};
+  if(def.cast&&!options(actor).some(o=>o.id===def.cast))continue;
+  if(def.repeatBoost){
+   const times=[1,1,Math.max(0,row.stacks-2)];
+   for(let j=0;j<Math.min(3,row.stacks);j++){
+    const x=calc(next,index,{...def,rank,title:row.name,repeat:j+1});
+    additions.push({name:row.name+(j===2?' · 第三次起':' · 第'+(j+1)+'次'),count:times[j],normal:x.normal*times[j],critical:x.critical*times[j],expected:x.expected*times[j]});
+   }
+   continue;
+  }
+  const part=calc(next,index,{...def,rank,title:row.name});
+  additions.push({name:row.name,count:row.stacks,normal:part.normal*row.stacks,critical:part.critical*row.stacks,expected:part.expected*row.stacks});
+ }
+ const total=k=>sum(k)+additions.reduce((n,a)=>n+a[k],0);
+ return {normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,warnings,notes,skill:s,
   factors:{raw:targets[0].raw,dmg,crit,might,afflatus,final},defense,hit};
 }
-const api={has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
+function repeated(x,count,key='expected'){
+ const events=x.additions.reduce((sum,a)=>sum+a[key],0);
+ return (x[key]-events)*count+events;
+}
+function nextRound(state,counts){
+ const next=JSON.parse(JSON.stringify(state)),q=next.params,lines=[];
+ const all=next.team.map(a=>rules(a));
+ const r=(i,name)=>all[i].find(a=>a.name===name);
+ const n=a=>a?.on?a.stacks:0;
+ const change=(key,value,label,max)=>{
+  const v=Math.max(0,Math.min(max,value));
+  if(v!==q[key])lines.push(`${label} ${q[key]} → ${v}`);
+  q[key]=v;
+ };
+ function write(i,row,value){
+  if(!row)return;
+  const after=Math.min(row.max,Math.max(0,value));
+  if(after===n(row))return;
+  const actor=next.team[i];
+  actor.conditions[row.id]={...actor.conditions[row.id],on:after>0,stacks:after||1};
+  lines.push(`${actor.id} · ${row.name} ${n(row)} → ${after}`);
+ }
+ const ult=next.team.map((m,i)=>{
+  const s=options(m).find(s=>s.id===m.skill);
+  const hits=all[i].filter(x=>x.event?.cast==='s0'&&x.on&&ch(m).skills.some(y=>y.id==='s0'&&y.ult));
+  return {casts:(s?.kind==='ult'?counts[i]:0)+hits.reduce((a,x)=>a+x.stacks,0),single:ch(m).skills.find(x=>x.ult)?.desc[0].includes('单体攻击')};
+ });
+ for(const [i,m] of next.team.entries()){
+  const before=name=>n(r(i,name)),add=(name,delta)=>write(i,r(i,name),before(name)+delta);
+  if(m.id==='莫莉德尔'&&ult[i].casts){
+   const counter=before('战备 · 反击仪式');
+   change('etiquette',q.etiquette+6*ult[i].casts+counter*Math.floor(q.ready/4),'礼仪 · 暴击创伤',100);
+   if(counter)write(i,r(i,'教条'),1);
+  }
+  if(m.id==='梅兰妮')change('plan',q.plan+2*ult[i].casts,'既定计划',6);
+  if(m.id==='虚构集'){
+   const cap=B.T.dream(m).stage>=3?40:20;
+   for(const [key,single,label] of [['mono',true,'独白'],['chorus',false,'群像']]){
+    const gained=ult.reduce((sum,x,j)=>sum+(j!==i&&!!x.single===single?5*x.casts:0),0);
+    change(key,(ult[i].casts?0:q[key])+gained,label,cap);
+   }
+  }
+  if(m.id==='露西')add('数据迭代',before('本回合敌方退场')*(has(m,3)?2:1));
+  if(m.id==='曲娘')add('上回合酒浆转酣畅',before('回合末获得酒浆'));
+  if(m.id==='伊索尔德'&&before('回合末燃烧结算'))write(i,r(i,'上回合保留燃烧'),Math.floor(before('上回合保留燃烧')/2));
+  if(m.id==='爱兹拉')change('blood',q.blood+6*before('上回合仪式 · 薪血增加')+before('上回合成熟蘑菇'),'薪血',80);
+  if(m.id==='程和光'){
+   const gained=(m.skill==='s1'?counts[i]*m.rank:0)+(r(i,'额外释放 · 裁风')?.rank||1)*before('额外释放 · 裁风')+before('戮力同心 · 断金');
+   write(i,r(i,'羽刃'),(ult[i].casts?0:before('羽刃'))+gained*(has(m,4)?2:1));
+  }
+  for(const row of all[i])if(row.on&&(row.event||['wine','fallen','bloodGain','burn'].includes(row.special)))write(i,row,0);
+ }
+ return {state:next,lines};
+}
+
+const api={nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.RE=api;
 

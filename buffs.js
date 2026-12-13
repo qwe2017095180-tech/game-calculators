@@ -1,6 +1,7 @@
 // 手动确认触发条件。心相 stats 按当前增幅描述里的百分比序号取值，从 0 开始。
 (function(){
 'use strict';
+const T=typeof window==='undefined'?require('./events.js'):window.TurnEffects;
 const gear={
  "拾级所至": [
   {"name":"增益或提升","stats":{"cd":0}},
@@ -877,7 +878,7 @@ function penetration(line,skill){
 function rules(m,db){
  const rows=[];
  function push(def,cube='',percentages=[]){
-  const id=def.legacy?'心相·'+cube+' · '+def.legacy:(cube?'心相·'+cube:'本体')+'·'+def.name;
+  const id=def.legacy?'心相·'+cube+' · '+def.legacy:(cube?'心相·'+cube:'本体')+'·'+(def.branch?def.branch+'·':'')+def.name;
   const cfg=m.conditions?.[id]||{},base={...def.stats};
   for(const [p,d] of Object.entries(def.portraits||{}))if(has(m,+p))Object.assign(base,d);
   const tiers=Math.max(def.options?.length||1,...Object.values(base).map(x=>Array.isArray(x)?x.length:1));
@@ -908,7 +909,7 @@ function rules(m,db){
   if(m.id==='柏林以东'&&def.filter==='s1')values.multBonus=(has(m,2)?[45,65,100]:[30,45,75])[m.rank-1];
   if(cube==='行进的步音'&&def.name.includes('力场'))values.incant=percentages[2]-percentages[1];
   if(def.name==='心相暴击率翻倍')values.crit=db.psychubes[m.cube].stat==='暴击率'?db.psychubes[m.cube].value:0;
-  rows.push({id,cube,special:def.special,options:def.options,hint:def.hint,byRank:def.byRank,group:cube?'cube':'body',name:def.name,target:def.target||'self',filter:def.filter||'any',
+  rows.push({id,cube,event:def.event,level:def.level,boost:(def.boost||0)*stacks,shareHP:def.shareHP,sumLife:def.sumLife,poisonAtk:def.poisonAtk,special:def.special,options:def.options,hint:def.hint,byRank:def.byRank,group:def.group||(cube?'cube':'body'),name:def.name,target:def.target||'self',filter:def.filter||'any',
     intrinsic:def.name==="请进、请进·中毒个数"||def.name==="仪式·附加本源"||['咒语附加本源','附加本源','旧观念 · 防御转本源','獠牙伙伴 · 反击一次'].includes(def.name),
     levels:Object.keys(def.portraits||{}).map(Number),on:cfg.on??(def.legacy?def.enabled&&!m.off?.includes(id):!!def.enabled),values,rank,tiers,max,stacks});
  }
@@ -937,6 +938,7 @@ function rules(m,db){
    push({name:skill.name+' · 穿透',stats:{pen},filter:skill.id,enabled:true,portraits});
   }
  }
+ T.extend(m,db,has,push,rows);
  for(const [id,amp] of [[m.cube,m.amp],[m.cube2,m.amp2]]){
   if(!id||(!gear[id]&&!stackCards[id])||rows.some(row=>row.cube===id))continue;
   const desc=db.psychubes[id].desc[amp-1]||'';
@@ -962,7 +964,7 @@ function customRules(m){
  return (m.added||[]).filter(d=>d.group==='cube'?(m.cube===d.cube||m.cube2===d.cube):d.group!=='portrait'||has(m,d.level))
   .map(d=>({...d,values:Object.fromEntries(Object.entries(d.values).map(([k,v])=>[k,v*d.stacks]))}));
 }
-const exported={has,counterRatio,rules,customRules,applies,scopeNames,filterNames,body,gear};
+const exported={T,has,counterRatio,rules,customRules,applies,scopeNames,filterNames,body,gear};
 if(typeof module!=='undefined')module.exports=exported;
 if(typeof window!=='undefined')window.BuffRules=exported;
 })();

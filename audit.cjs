@@ -3,7 +3,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const db=require('./db.json'),E=require('./engine').init(db);
 const native=new Set(['拢于心潮间','科学编舞法','艺术原子能','光之外的梦','圣歌应缄默','碑文已逝','心音墓志铭','最后的投掷','来自最深处']);
 const utility=new Set(['黎明将到来','崭新一页','步此苦旅','笑语欢声','自由的心','必要的记录','好奇心宝贝','第二次生命','示我以真']);
-const heroes=[],cards=[],state=E.preset();
+const heroes=[],cards=[],dreams=[],state=E.preset();
+const T=require('./events'),catalog=require('./euphoria.json');
 let cases=0,amps=0,withDamage=0,bodyCount=0;
 function exercise(m){
  const seen=new Set();
@@ -32,6 +33,16 @@ for(const id of Object.keys(db.chars)){
   for(const r of E.rules(m))if(!r.cube)names.add(r.name);
   exercise(m);
  }
+ for(const [j,branch] of (catalog[id]||[]).entries()){
+  const special=new Set();
+  for(let stage=1;stage<=4;stage++){
+   const m=E.member(id);m.portrait=5;m.rank=3;
+   m.conditions[T.dreamKey]={on:true,rank:j+1,stacks:stage};
+   for(const r of E.rules(m))if(['dream','turn','event'].includes(r.group)&&!r.event?.generic)special.add(r.name);
+   exercise(m);
+  }
+  dreams.push('|'+[id,branch.name,[...special].join('、')||'参见本体和专属计算'].join('|')+'|');
+ }
  bodyCount+=names.size;
  const items=[...new Set([...names,...nativeEffects,...controls].filter(Boolean))];
  heroes.push(`|${id}|${items.join('、')||'无单独输出开关，需核对特殊机制'}|${E.options(member).map(s=>s.name).join('、')}|`);
@@ -50,7 +61,7 @@ for(const [id,c] of Object.entries(db.psychubes)){
  }
  cards.push(`|${id}|${info}|`);
 }
-const title=`图鉴含 ${heroes.length} 名角色、${cards.length} 条心相记录。${bodyCount} 条角色条件规则，${withDamage} 张心相具有已接入的输出效果。`;
+const title=`图鉴含 ${heroes.length} 名角色、${cards.length} 条心相记录。${bodyCount} 条基础条件及追加选项，${withDamage} 张心相具有已接入的输出效果。`;
 const result=`# 增益核对清单
 
 ${title}
@@ -64,6 +75,14 @@ ${title}
 |角色|条件和入场效果|可选出手|
 |---|---|---|
 ${heroes.join('\n')}
+
+## 狂想与分支下可用的追击
+
+共 ${Object.keys(catalog).length} 名角色、${dreams.length} 个分支。下表列出各分支可使用的条件及追击，含本体自带的追击。梅兰妮沿用原方案的默认开启状态，支持调整阶段。已接入的条件由玩家判断，资料说明中的治疗、资源循环和行动顺序不自动模拟。
+
+|角色|分支|条件与追击|
+|---|---|---|
+${dreams.join('\n')}
 
 ## 心相
 

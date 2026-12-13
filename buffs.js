@@ -486,7 +486,7 @@ const body={
  ],
  "皮克勒斯": [
   {"name":"皮克勒斯如是说","stats":{"dmg":30},"target":"team","portraits":{"2":{"dmg":40}}},
-  {"name":"命题澄清·额外创伤","stats":{"multBonus":[50,75,125]},"filter":"s1","byRank":true},
+  {"name":"命题澄清·额外创伤","portraits":{"3":{"multBonus":[80,120,200]}},"stats":{"multBonus":[50,75,125]},"filter":"s1","byRank":true},
   {"name":"命题澄清·穿透","stats":{"pen":25},"filter":"s2","byRank":true}
  ],
  "小瑞安侬": [
@@ -520,8 +520,9 @@ const body={
  "芭卡洛儿": [
   {"name":"回合开始","stats":{"dmg":5}},
   {"name":"累计启示","stats":{"dmg":2.5},"max":99},
-  {"name":"即兴咒语攻击次数","stats":{"crit":7.5,"cd":7.5},"max":99},
-  {"name":"即兴咒语强化","stats":{"dmg":20},"max":2}
+  {"name":"即兴咒语攻击次数","target":"team","stats":{"crit":7.5,"cd":7.5},"max":99,"portraits":{"2":{"crit":15,"cd":15}},"hint":"本次命中之前的攻击次数，仅即兴生效"},
+  {"name":"即兴咒语强化","target":"team","stats":{"dmg":20},"max":2,"portraits":{"4":{"dmg":35}},"hint":"仅即兴生效，第二层为四重奏条件额外增伤"},
+  {"name":"即兴·累计启示","stats":{"multBonus":15},"max":99,"filter":"s4"}
  ],
  "罗蕾莱": [
   {"name":"攻击类咒语","stats":{"dmg":15},"target":"team","portraits":{"3":{"dmg":20}}},
@@ -685,7 +686,7 @@ const body={
  "无名者": [
   {"name":"新生","stats":{"pen":15}},
   {"name":"自欺","stats":{"dmg":20},"target":"team","portraits":{"3":{"dmg":30}}},
-  {"name":"自欺·纤弱者的自毁","stats":{"crit":15,"cd":30},"portraits":{"3":{"crit":20,"cd":40}}},
+  {"name":"自欺·纤弱者的自毁","filter":"s4","stats":{"crit":15,"cd":30},"portraits":{"3":{"crit":20,"cd":40}}},
   {"name":"茧中人·位于自毁左侧","stats":{"multBonus":[200,300,500]},"filter":"s1","byRank":true}
  ],
  "哑谜": [
@@ -756,7 +757,8 @@ const body={
  ],
  "坎吉拉": [
   {"name":"目标状态异常","stats":{"ult":10}},
-  {"name":"本次仪式","stats":{"ult":10}},
+  {"name":"本次仪式","stats":{"ult":10},"filter":"s0","enabled":true},
+  {"name":"玛瑙运势","stats":{"ult":15},"filter":"s0","hint":"按本次仪式说明额外计入一次"},
   {"name":"明昧","stats":{"crit":25},"max":20,"target":"team"},
  ],
  "苏芙比": [
@@ -775,7 +777,7 @@ const body={
   {"name":"忧惧","stats":{"dmg":25},"target":"team","filter":"mental"}
  ],
  "爱兹拉": [
-  {"name":"附加本源","stats":{"pureHp":15},"filter":"s1","enabled":true},
+  {"name":"附加本源","stats":{"pureHp":[15,20,25]},"byRank":true,"filter":"s1","enabled":true,"portraits":{"4":{"pureHp":[20,25,35]}}},
   {"name":"易损","stats":{"dmg":25},"target":"team"},
   {"name":"明辨","stats":{"cd":40},"target":"team"}
  ],
@@ -828,6 +830,7 @@ const body={
   {"name":"灵魂溶剂·转化中毒","stats":{"pureAtk":50},"max":99,"portraits":{"2":{"pureAtk":75},"5":{"pureAtk":100}}}
  ],
  "卡珊德拉": [
+  {"name":"斯巴达踢击 · 目标眩晕","stats":{"multBonus":100},"filter":"s4"},
   {"name":"致命伤·刺杀每差100点暴击技巧","stats":{"final":1},"max":99}
  ],
  "冷周六": [
@@ -841,7 +844,8 @@ const body={
   {"name":"公转惯性·自身生命达标","stats":{"multBonus":[60,90,150]},"filter":"s1","byRank":true}
  ],
  "帕米埃": [
-  {"name":"仪式·附加本源","stats":{"pureAtk":100},"filter":"s0","enabled":true}
+  {"name":"强权 · 附加本源","stats":{"pureAtk":[0,50,100]},"filter":"s1","byRank":true,"enabled":true},
+  {"name":"仪式·附加本源","stats":{"pureAtk":100},"filter":"s0","enabled":true,"portraits":{"1":{"pureAtk":130},"3":{"pureAtk":170},"5":{"pureAtk":210}}}
  ],
  "宽檐帽": [
   {"name":"仪式后·现实减防","stats":{"realShred":20},"target":"team"},
@@ -915,6 +919,7 @@ function rules(m,db){
    values.dmg=(10*m.rank+(has(m,2)?20:0))*rank;
    values.multBonus=(has(m,2)?600:400)*m.rank*rank;
   }
+  if(m.id==='芭卡洛儿'&&def.name==='即兴咒语强化'&&stacks===2&&has(m,4))values.dmg=55;
   if(def.special==='poison')values.multBonus=base.multBonus[rank-1]*(1+(stacks-1)/2);
   if(def.special==='feather'&&stacks>=5){
    values.dmg=has(m,3)?30:15;values.pen=30;
@@ -922,13 +927,21 @@ function rules(m,db){
   if(m.id==='新巴别塔'&&def.filter==='s1')values.pureDef=(has(m,2)?[100,150,250]:[80,120,200])[m.rank-1];
   if(m.id==='新巴别塔'&&def.filter==='s0')values.pureDef=counterRatio(m);
   if(def.name==='咒语附加本源')values.pureAtk=[40,60,100][m.rank-1];
-  if(m.id==='爱兹拉'&&def.name==='附加本源')values.pureHp=[15,20,25][m.rank-1];
+
   if(m.id==='柏林以东'&&def.filter==='s1')values.multBonus=(has(m,2)?[45,65,100]:[30,45,75])[m.rank-1];
-  if(cube==='行进的步音'&&def.name.includes('力场'))values.incant=percentages[2]-percentages[1];
+  const previous=name=>rows.find(r=>r.cube===cube&&r.name===name&&r.on);
+  if(cube==='行进的步音'&&def.name.includes('力场')&&previous('至少两种特殊状态'))values.incant-=percentages[1];
+  if(cube==='以饰真相'&&def.name.includes('30%')&&!previous('目标生命低于50%'))values.dmg+=percentages[1];
+  if(cube==='收到请回答'&&def.fixed){
+   values.crit=12*percentages[0]-(previous('额外行动·单体攻击')?.values.crit||0);
+   values.cd=12*percentages[1]-(previous('额外行动·单体增强')?.values.cd||0);
+  }
+  const required=cube&&!def.name.includes('人数')&&(def.name.match(/^([星岩木兽灵智])灵感/)?.[1]||def.name.match(/^灵感为([星岩木兽灵智])/)?.[1]);
+  const blocked=required&&!db.chars[m.id].afflatus.includes(required)?'仅限'+required+'灵感佩戴者':'';
   if(def.name==='心相暴击率翻倍')values.crit=db.psychubes[m.cube].stat==='暴击率'?db.psychubes[m.cube].value:0;
   rows.push({id,cube,event:def.event,level:def.level,boost:(def.boost||0)*stacks,shareHP:def.shareHP,sumLife:def.sumLife,poisonAtk:def.poisonAtk,special:def.special,options:def.options,hint:def.hint,byRank:def.byRank,group:def.group||(cube?'cube':'body'),name:def.name,target:def.target||'self',filter:def.filter||'any',
-    intrinsic:def.special==='clay'||def.special==='mercury'||['雷鸣引擎或极限速度','移情 · 附加本源','致命小调 · 目标生命低于 50%','往日怀表 · 削弱、异常或控制','灵犀 · 黑莓唤回术'].includes(def.name)||def.name==="请进、请进·中毒个数"||def.name==="仪式·附加本源"||['咒语附加本源','附加本源','旧观念 · 防御转本源','獠牙伙伴 · 反击一次'].includes(def.name),
-    levels:Object.keys(def.portraits||{}).map(Number),on:cfg.on??(def.legacy?def.enabled&&!m.off?.includes(id):!!def.enabled),values,rank,tiers,max,stacks});
+    intrinsic:def.special==='clay'||def.special==='mercury'||['强权 · 附加本源','雷鸣引擎或极限速度','移情 · 附加本源','致命小调 · 目标生命低于 50%','往日怀表 · 削弱、异常或控制','灵犀 · 黑莓唤回术'].includes(def.name)||def.name==="请进、请进·中毒个数"||def.name==="仪式·附加本源"||['咒语附加本源','附加本源','旧观念 · 防御转本源','獠牙伙伴 · 反击一次'].includes(def.name),
+    levels:Object.keys(def.portraits||{}).map(Number),blocked,on:!blocked&&(cfg.on??(def.legacy?def.enabled&&!m.off?.includes(id):!!def.enabled)),values,rank,tiers,max,stacks});
  }
  for(const def of body[m.id]||[])push(def);
  if(m.id==='红弩箭'&&db.psychubes[m.cube].stat==='暴击率')push({name:'心相暴击率翻倍',stats:{crit:0},enabled:true});
@@ -968,6 +981,23 @@ function rules(m,db){
  }
  return rows;
 }
+// 此处只判断本段伤害的适用范围。受到位移、持有力场、此前发生过追击等历史条件由开关保留。
+function restricted(row,segment){
+ const {isFollow,counter,chase,insight,poison,improv,single,isSpecial,periodic}=segment;
+ const n=row.name;
+ if(n.includes('仅中毒')||n==='自身中毒额外加成'||row.poisonAtk)return !poison;
+ if(n.includes('仅洞知'))return !insight;
+ if(n.includes('仅即兴')||n==='即兴咒语攻击次数'||n==='即兴咒语强化')return !improv;
+ if(!row.cube)return false;
+ if(['岩灵感反击','反击本源创伤'].includes(n))return !counter;
+ if(n==='追击')return !chase;
+ if(n==='主格特殊咒语')return !isSpecial;
+ if(n==='单体仪式'||n==='护盾下单体攻击'||n==='单体攻击暴击')return !single||periodic;
+ if(n==='吟诵中群攻')return single||periodic;
+ if(n==='群体额外行动')return single||!isFollow;
+ if(n==='力场中额外行动'||n==='单体咒语后额外行动'||row.cube==='沉默与向往')return !isFollow;
+ return false;
+}
 function applies(rule,state,owner,index,skill,db){
  const team=state.team,a=team[index],t=rule.target;
  const scope={team:true,self:owner===index,others:owner!==index,target:state.buffTarget===index,
@@ -981,7 +1011,7 @@ function customRules(m){
  return (m.added||[]).filter(d=>d.group==='cube'?(m.cube===d.cube||m.cube2===d.cube):d.group!=='portrait'||has(m,d.level))
   .map(d=>({...d,values:Object.fromEntries(Object.entries(d.values).map(([k,v])=>[k,v*d.stacks]))}));
 }
-const exported={T,has,counterRatio,rules,customRules,applies,scopeNames,filterNames,body,gear};
+const exported={restricted,T,has,counterRatio,rules,customRules,applies,scopeNames,filterNames,body,gear};
 if(typeof module!=='undefined')module.exports=exported;
 if(typeof window!=='undefined')window.BuffRules=exported;
 })();

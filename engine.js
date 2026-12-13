@@ -31,6 +31,7 @@ const triggers=[
  ['赫多涅','record','力量美学',0,99999999,0,'','填入已记录的伤害值。赫多涅仪式对主目标附加 100%，其他目标 50%。不从其他成员重复推算。'],
  ['赫多涅','reforge','手持复燃再燃',0,1,1,'','咒语区已有复燃再燃时，第十三项壮举额外造成 800% 现实创伤。'],
  ['@tool','spent','近期累计耗能',0,16,12,'点','用于圣歌应缄默、光之外的梦，假设持续时间内的有效叠层均保留。'],
+ ['@ritual','throwPassion','出手时激情',0,10,5,'点','最后的投掷按本次出手前持有的激情计算仪式威力。虚构集使用仪式激情。'],
  ['虚构集','moxie','仪式激情',5,10,10,'点','虚构集每额外消耗 1 点激情提高仪式威力。消耗 10 点时仪式威力加成翻倍。'],
  ['虚构集','mono','独白',0,40,10,'层','每层对主目标追加 50% 现实创伤，二塑后为 70%。'],
  ['虚构集','chorus','群像',0,40,10,'层','每层对全体追加强度为 25% 的现实创伤，二塑后为 35%。'],
@@ -44,11 +45,12 @@ const triggers=[
 ];
 const defaults=Object.fromEntries(triggers.map(([,k,,,max,d])=>[k,d]));
 function controls(s){
- const needed={hits:['心音墓志铭'],loss:['心音墓志铭'],lossN:['来自最深处'],spent:['光之外的梦','圣歌应缄默'],used:['最后的投掷','家庭指导员']};
+ const needed={throwPassion:['最后的投掷'],hits:['心音墓志铭'],loss:['心音墓志铭'],lossN:['来自最深处'],spent:['光之外的梦','圣歌应缄默'],used:['最后的投掷','家庭指导员']};
  const list=[];
  for(const [id,key,label,min,max,d,unit,desc] of triggers){
    const owners=[];
    for(const [owner,m] of s.team.entries()){
+     if(key==='throwPassion'&&m.id==='虚构集')continue;
      if(m.id===id&&key!=='hits')owners.push({owner,cube:''});
      else for(const [cube] of equipment(m))if(needed[key]?.includes(cube))owners.push({owner,cube});
    }
@@ -59,6 +61,18 @@ function controls(s){
 }
 function portraitMatch(line){
  return line.match(/^【([^】]+)】(?:在咒语1\/2\/3阶时?，)?(?:对敌方全体)?造成的?(?:现实|精神|本源)创伤提升至(\d+(?:\/\d+){0,2})%(?:[；。，,]|$)/);
+}
+// 同一塑造可同时改写多张牌，也可只改写其中几阶。只匹配基础创伤，附加段单独处理。
+function ratioAt(line,name,rank,max){
+ const tail=line.split('【'+name+'】')[1];
+ if(!tail)return;
+ const m=tail.replaceAll('%/','/').match(/^(?:在(?:咒语)?([123](?:\/[123])*)阶时?[，,]?)?(?:对敌方全体)?造成的?(?:现实|精神|本源)创伤提升至(\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)*)%/);
+ if(!m)return;
+ const values=m[2].split('/').map(Number);
+ if(name==='下现实主义迷宫'&&values.length===2)return values[0];
+ if(!m[1])return values.length===max?values[rank-1]:undefined;
+ const tiers=m[1].split('/').map(Number);
+ return tiers.length===values.length?values[tiers.indexOf(rank)]:undefined;
 }
 function options(m){
  const c=ch(m),out=[];
@@ -75,9 +89,8 @@ function options(m){
    }[name];
    if(custom&&has(m,custom[0]))mult=custom[rank];
    const alternate=B.T.dream(m);
-   if(!recommended[m.id]&&!(alternate.stage&&alternate.branch.portraits))c.portray.forEach((line,j)=>{
-    const match=portraitMatch(line.replaceAll('%/','/'));
-    if(has(m,j+1)&&match&&match[1]===name&&match[2].split('/').length===max)mult=Number(match[2].split('/')[rank-1]);
+   if(!(alternate.stage&&alternate.branch.portraits))c.portray.forEach((line,j)=>{
+    if(has(m,j+1))mult=ratioAt(line,name,rank,max)??mult;
    });
    mult=B.T.printedRatio(m,s.id,rank,mult,has);
    if(name==='魔像诉以沉默'&&has(m,4))mult=1200;
@@ -146,8 +159,20 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  const transfers=[];
  const improv=name==='即兴咒语'||s.id==='improv',ordinal=event?.ordinal||mainOrdinal;
  let stable=0,limited=0;
- const isFollow=!!event||['chase','mother','s4'].includes(s.id)&&['阿尔古斯','塞梅尔维斯','诺谛卡'].includes(m.id);
- const counter=!!event?.counter||s.id==='counterJ'||name==='未来，近在咫尺';
+ // 只对主动选择的技能使用手动标签，独立事件依据各自的来源判断。
+ const action=event?'auto':m.action||'auto';
+ const poison=s.id==='turnPoison';
+ const insight=s.id==='insight37'||action==='insight';
+ const periodic=poison||['shell','beat','lead','bone'].includes(s.id);
+ const counter=action==='counter'||action==='auto'&&(!!event?.counter||s.id==='counterJ'||name==='未来，近在咫尺');
+ const chase=action==='chase'||action==='auto'&&!counter&&!periodic&&!insight&&!improv&&(
+  ['chase','mother','extra37','lucy'].includes(s.id)||m.id==='阿尔古斯'&&s.id==='s4'||
+  !!event&&/追击|更尽一杯|回收贝壳|断金/.test(event.title));
+ const isFollow=counter||chase||action==='extra'||action==='auto'&&!!event&&!periodic&&!improv&&!insight;
+ const single=s.targets===1;
+ const isSpecial=(!event||event.cast)&&/主格特殊咒语/.test(s.desc||'');
+ const segment={isFollow,counter,chase,insight,poison,improv,single,isSpecial,periodic};
+ const ignored=[];
  let forcedAffinity=0,allyAffinity=0,extraMain=0,guaranteed=!!event?.guarantee&&event.guarantee===s.rank;
  const S=team.map(a=>panel(a)),v=S[index];
  for(const z of S)for(const k in labels)z[k]+=Number(state.extra?.[k]||0);
@@ -167,6 +192,10 @@ function calc(state,index=0,event=null,mainOrdinal=1){
      }
      if(row.special==='paradox'&&s.id==='insight37'){stable=Math.max(stable,has(a,5)?.8:has(a,2)?.6:.4);continue}
      if(row.event){if(!event&&mainOrdinal===1&&owner===index)pending.push(row);continue}
+     if(row.id&&B.restricted(row,segment)){
+      if(B.applies(row,state,owner,index,s,db))ignored.push({owner,name:row.name,source:row.cube||'角色'});
+      continue;
+     }
      if((row.name.includes('仅额外行动')||row.name==='同乘·额外行动'&&rules(m).some(r=>r.event&&r.on)||row.name==='风速·力场下额外行动')&&!isFollow)continue;
      if((row.name.includes('仅反击')||row.name==='新浪潮·反击')&&!counter)continue;
      if(row.special==='mushroom'&&rules(a).some(x=>x.on&&row.name.includes(x.name)&&x.group==='body'))continue;
@@ -246,14 +275,17 @@ function calc(state,index=0,event=null,mainOrdinal=1){
       if(ch(a).afflatus==='灵')on({hpPct:f[0]},false,' · 灵感');
       break;
     case '流浪即兴曲':break;
-    case '最后的投掷':on({ult:(a.id==='虚构集'?q.moxie:5)*f[0],cd:ch(a).afflatus==='岩'?Math.min(16,q.used)*f[1]:0});break;
+    case '最后的投掷':on({ult:(a.id==='虚构集'?q.moxie:q.throwPassion)*f[0],cd:ch(a).afflatus==='岩'?Math.min(16,q.used)*f[1]:0});break;
     case '家庭指导员':if(ch(a).afflatus==='兽')on({cd:f[1]*q.used},true);break;
     case '大娱乐至上':break;
     case '拢于心潮间':on({ult:f[1]},true,' · 力场中');break;
     case '艺术原子能':on({cd:equipment(a).some(([k])=>k==='科学编舞法')?f[0]:0,tool:ch(a).afflatus.includes('星')&&name!=='聚合射线'?f[1]:0});break;
     case '科学编舞法':on({crit:equipment(a).some(([k])=>k==='艺术原子能')?f[0]:0,dmg:ch(a).afflatus.includes('岩')&&name!=='迈向群星'?f[1]:0});break;
     case '碑文已逝':if(c.afflatus.includes('岩'))on({dmg:f[0]*team.filter(x=>ch(x).afflatus.includes('岩')).length},true);break;
-    case '圣歌应缄默':on({tool:f[1]*q.spent,dmg:self&&c.afflatus.includes('岩')?f[0]:0},true);break;
+    case '圣歌应缄默':
+      on({tool:f[1]*q.spent},true);
+      if(ch(a).afflatus.includes('岩'))on({dmg:f[0]},false,' · 岩灵感');
+      break;
     case '光之外的梦':on({cd:f[1]*q.spent},true);break;
     default:break;
    }
@@ -415,6 +447,11 @@ function calc(state,index=0,event=null,mainOrdinal=1){
    if(row.name==='目标异常层数')v.pen+=row.values.pen*scale;
   }
  }
+ if(improv&&!hand&&m.id==='鹭鸶剪'&&count<3){
+  const bonus=(3-count)*(has(m,1)?50:25);
+  mult+=bonus;
+  notes.push('敌人数量修正，当前即兴额外倍率 +'+bonus+'%。');
+ }
  if(event?.average||name==='即兴咒语'){
   for(const key of ['atk','cd','crit','dmg','pen','incant'])v[key]=S.reduce((total,a)=>total+a[key],0)/S.length;
  }
@@ -507,7 +544,7 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  if(replacesMain)distribution.fill(0);
  const total=k=>(replacesMain?0:sum(k))+additions.reduce((n,a)=>n+a[k],0);
  const postLimit=!event&&mainOrdinal===1&&limited&&!replacesMain?calc(state,index,null,limited+1):null;
- return {postLimit,limited,distribution,usesHp:!!hp,replacesMain,normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,warnings,notes,skill:s,
+ return {postLimit,limited,distribution,usesHp:!!hp,replacesMain,normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,ignored,warnings,notes,skill:s,
   factors:{raw:targets[0].raw,dmg,crit:primaryCrit,might,afflatus,final},defense,hit:primaryHit};
 }
 // 取最终命中的分项，重复时只有主出手乘次数，超出限次的部分使用失效后的面板。
@@ -618,7 +655,7 @@ function perEnemy(x,count=1){
  }
  return out;
 }
-const api={parts,perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
+const api={ratioAt,parts,perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.RE=api;
 

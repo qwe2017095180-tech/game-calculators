@@ -38,7 +38,7 @@ function ruleLine(m,r,i){
   btn('stepLayer:'+i+':1','＋','layer-btn',r.name+(r.event?'增加一次':'增加一层'))+
   (r.event?'':btn('stepLayer:'+i+':max','满','layer-btn',r.name+'设为满层'))+'</span>':'';
  const focus=r.event?.random?focusSelect('eventFocus.'+i,m.conditions[r.id]?.focus,r.name+'随机目标',r.event.random==='second'):'';
- return buffLine(r.name,ruleNote(m,r),focus+tiers+layers+flip('switchRule:'+i,r.name,r.on),'rule'+i);
+ return buffLine(r.name,r.blocked||ruleNote(m,r),focus+tiers+layers+flip('switchRule:'+i,r.name,r.on,!!r.blocked),'rule'+i);
 }
 function addLines(m,group,cube=''){
  return (m.added||[]).map((a,i)=>{
@@ -91,8 +91,8 @@ function portrayRows(m){
  const c=rawChar(m),d=TurnEffects.dream(m),alt=d.stage&&d.branch.portraits;
  return (alt||c.portray).map((line,i)=>{
   const tier=i+1,active=E.has(m,tier),allowed=m.portrait>=tier;
-  const match=E.portraitMatch(line);
-  const covered=!!alt||specialLevels[m.id]?.includes(tier)||(!specialLevels[m.id]&&match&&c.skills.some(o=>o.name===match[1]&&o.desc.length===match[2].split('/').length))||
+  const match=c.skills.some(o=>[1,2,3].some(k=>E.ratioAt(line,o.name,k,TurnEffects.rankCount(o))!==undefined));
+  const covered=!!alt||specialLevels[m.id]?.includes(tier)||match||
     E.rules(m).some(r=>r.levels.includes(tier))||BuffRules.body[m.id]?.some(d=>d.portraits?.[tier]||d.per?.[tier]||d.cap?.[0]===tier)||(m.added||[]).some(d=>d.group==='portrait'&&d.level===tier);
   const right=!allowed?btn('setTier:'+tier,'升至 '+tier+' 塑','minor'):covered?flip('switchNative:'+toId('塑造·'+tier),tier+' 塑',active):btn('addBuff:portrait:'+tier,'填入加成','link');
   return buffLine(tier+(alt?' 塑 · 狂想':' 塑')+(allowed?(covered?' · 已配置':' · 手动补充'):' · 未解锁'),cleanStr(line),right,'p'+tier);
@@ -157,6 +157,7 @@ function buffSections(){
  const m=sourceMember(),native=nativeList(),params=E.controls(state()).filter(p=>p.owner===sourceIndex),rules=E.rules(m);
  const bucket=(group,cube='')=>nativeRows(cube,native,params)+rules.map((r,i)=>r.group===group&&r.cube===cube?ruleLine(m,r,i):'').join('')+addLines(m,group,cube);
  const add=(group,key='')=>btn('addBuff:'+group+':'+toId(key),ico('Plus',14)+'添加','link','添加'+({body:'本体增益',portrait:'塑造增益',cube:'心相增益'})[group]);
+ const action=buffLine('本次出手类型','只影响该角色选中的技能，独立追击和中毒单独判断。',sel('actionKind',m.action||'auto',[['auto','自动判断'],['normal','主动出手'],['extra','额外行动'],['chase','追击'],['counter','反击'],['insight','洞知咒语']],m.id+'本次出手类型'));
  const body=bucket('body')||'<p>没有预填的输出词条。点「添加」按技能说明填写增益。</p>';
  const cards=E.equipment(m).map(([name,amp],slot)=>{
   const c=cubes[name],effects=bucket('cube',name);
@@ -165,7 +166,7 @@ function buffSections(){
    c.desc.length?'Lv. '+amp:'',add('cube',name));
  }).join('');
  const portrait=starsInput(m)+portrayRows(m)+addLines(m,'portrait');
- return block('body','本体天赋','Sparkles',body,'',add('body'))+
+ return block('body','本体天赋','Sparkles',action+body,'',add('body'))+
   dreamUI(m,rules)+eventUI(m,rules)+timingUI(m)+block('portrait',TurnEffects.dream(m).stage&&TurnEffects.dream(m).branch.portraits?'狂想塑造':'塑造','Star',portrait,m.portrait+' 塑',add('portrait'))+cards+
   block('personal','个人修正与共鸣','ContactRound',groupedFields('personal',m.personal),m.id,btn('zero:personal','清零','link'))+
   block('extra','全队额外增益','UsersRound',groupedFields('extra',state().extra),'',btn('zero:extra','清零','link'))+
@@ -275,6 +276,7 @@ function cleanBuffs(src,m){
   if(row.focus)m.conditions[key].focus=int(row.focus,5);
  }
  TurnEffects.migrate(m);
+ if(['normal','extra','chase','counter','insight'].includes(src.action))m.action=src.action;
  if(src.focus)m.focus=int(src.focus,5);
  m.timers=Object.fromEntries(Object.entries(src.timers||{}).filter(([k,v])=>/^(本体|心相|角色)·/.test(k)&&k.length<=150&&+v>0).slice(0,200).map(([k,v])=>[k,int(v,10)]));
  for(const row of (Array.isArray(src.added)?src.added:[]).slice(0,100)){
@@ -338,7 +340,7 @@ function buffAction(act,x,y){
   case 'confirmBuffs':{
    const t=state(),base=E.preset(current.preset);t.params=base.params;t.extra=base.extra;
    for(const a of team()){
-     a.off=[];a.conditions={};a.timers={};a.focus=0;for(const k in labels)a.personal[k]=0;
+     a.off=[];a.conditions={};a.timers={};a.focus=0;a.action='auto';for(const k in labels)a.personal[k]=0;
      for(const extra of a.added||[])extra.on=false;
    }
    closeModal();break;

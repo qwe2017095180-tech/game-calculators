@@ -63,6 +63,8 @@ async function run(){
    assert.equal(await pg.locator('#editor .tabs button').count(),3);
    assert.doesNotMatch(await body(),/队伍机制/);
    await action('tab:2');await fit('合并后的增益面板');await snap('buffs');
+   await field('actionKind').selectOption('counter');await pg.reload();await action('tab:2');
+   assert.equal(await field('actionKind').inputValue(),'counter');await field('actionKind').selectOption('auto');
    assert.equal(await pg.locator('.sources button').count(),4);
    await field('enemy.count').selectOption('3');const totalRandom=await shown();
    await field('mainFocus').selectOption('3');assert.equal(await shown(),totalRandom);

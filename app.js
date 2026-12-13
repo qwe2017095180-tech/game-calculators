@@ -321,6 +321,7 @@ function details(){
       ${v.targets.map((a,j)=>`<div class="target-row"><span>${j?'目标 '+(j+1):'主目标'}</span><b>${n(a.raw)}</b><b>${dp(a.mult,2)}%</b><em>${n(a.expected)}</em></div>`).join('')}
       ${v.distribution.length>1?`<p>含追加的目标合计　${E.perEnemy(v,count).map((x,j)=>(j?'目标 '+(j+1):'主目标')+' '+n(x)).join('　·　')}</p>`:''}
       <details><summary>已计入的条件效果</summary>${v.effects.filter(x=>x.on).map(x=>`<p>${esc(team()[x.owner].id)} · ${esc(x.name)}　${esc(x.desc)}</p>`).join('')||'<p>无</p>'}</details>
+      ${v.ignored.length?`<details><summary>已开启但不适用于本次主段（${v.ignored.length}）</summary>${v.ignored.map(x=>`<p>${esc(team()[x.owner].id)} · ${esc(x.source)} · ${esc(x.name)}</p>`).join('')}</details>`:''}
       ${warnings(v)}</section>`
   }).join('');
   popup('计算明细',`<div class="row save-preview"><b>${esc(modeName(current))}</b><strong>${n(r.expected)}</strong></div>
@@ -498,6 +499,7 @@ document.addEventListener('change',e=>{
  switch(base){
   case 'amp':case 'amp2':member()[base]=+value;break;
   case 'buffTarget':state().buffTarget=+value;break;
+  case 'actionKind':sourceMember().action=value;break;
   case 'mainFocus':sourceMember().focus=+value;break;
   case 'eventFocus':{
    const m=sourceMember();ruleConfig(m,E.rules(m)[+key]).focus=+value;break;

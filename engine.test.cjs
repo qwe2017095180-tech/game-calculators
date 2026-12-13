@@ -307,7 +307,9 @@ test('镜头注脚跟随增幅，收到请回答的双满开关一次计足六�
  m.amp=5;const bonus=Number(data.psychubes[m.cube].desc[4].match(/现实防御提升(\d+)%/)[1]);
  near(calc(s).stats.def,base*(1+bonus/100));
  m.cube='收到请回答';m.amp=1;const before=calc(s);
- conditional(m,'双满额外加成·计六层');near(calc(s).stats.cd-before.stats.cd,12);
+ conditional(m,'双满额外加成·计六层');near(calc(s).stats.cd-before.stats.cd,24);
+ conditional(m,'额外行动·单体攻击',true,6);conditional(m,'额外行动·单体增强',true,6);
+ near(calc(s).stats.cd-before.stats.cd,24);near(calc(s).stats.crit-before.stats.crit,12);
 });
 const T=require('./events.js');
 function unlock(m,stacks=4,rank=1){m.conditions[T.dreamKey]={on:true,stacks,rank}}
@@ -483,4 +485,50 @@ test('生命段与随机段分开列出，次数为零时只保留独立追加',
  const x=calc(s);assert.ok(E.parts(x).some(t=>t.key==='random'&&t.value>0));
  for(const n of [0,1,3])near(E.parts(x,n).reduce((sum,t)=>sum+t.value,0),E.repeated(x,n));
  near(E.parts(x,0).reduce((sum,t)=>sum+t.value,0),x.additions[0].expected);
+});
+test('多技能塑造、部分阶次、主副目标倍率各结算一次',()=>{
+ const m=member('卡珊德拉');m.portrait=3;m.rank=2;
+ assert.deepEqual(options(m).map(x=>x.mult),[1250,225,360,300]);
+ m.off=['塑造·1'];assert.deepEqual(options(m).map(x=>x.mult),[1250,180,225,300]);
+ const s=mixed();s.enemy.count=2;s.team[0]=member('伊戈尔');s.team[0].portrait=5;
+ assert.deepEqual(calc(s).targets.map(x=>x.mult),[2400,1200]);
+});
+test('心相高档独立开启即可生效，同时开低档不重复',()=>{
+ const s=mixed(),m=s.team[0];
+ for(const [id,low,high,key,n] of [
+  ['行进的步音','至少两种特殊状态','特殊状态与力场·额外加成','incant',12],
+  ['以饰真相','目标生命低于50%','低于30%额外加成','dmg',40]]){
+  m.cube=id;const before=calc(s).stats[key];
+  conditional(m,high);near(calc(s).stats[key]-before,n);
+  conditional(m,low);near(calc(s).stats[key]-before,n);
+ }
+});
+test('女佣看见了两项加成只增加独立中毒，不增加主动段',()=>{
+ const s=mixed(),m=s.team[0]=member('苏芙比');m.cube='女佣看见了';
+ conditional(m,'中毒 · 回合末');
+ const poison=x=>E.parts(x,1).find(p=>p.name==='中毒 · 回合末').value;
+ const before=calc(s);
+ conditional(m,'术阵·仅中毒');conditional(m,'自身中毒额外加成');
+ const after=calc(s);near(after.stats.genesis,before.stats.genesis);
+ near(poison(after),1.08*poison(before));assert.equal(after.ignored.length,2);
+});
+test('主动攻击不吃额外行动加成，手选反击或追击时只加一次',()=>{
+ const s=mixed(),m=s.team[0];m.cube='沉默与向往';
+ const start=calc(s);conditional(m,'额外行动');
+ near(calc(s).expected,start.expected);
+ for(const action of ['counter','chase','extra']){
+  m.action=action;const v=calc(s);near(v.stats.dmg-start.stats.dmg,12);near(v.stats.genesis-start.stats.genesis,10);
+ }
+});
+test('帕米埃强权按阶次加本源，仪式改用塑造段',()=>{
+ const s=mixed(),m=s.team[0]=member('帕米埃');choose(s,0,'强权');
+ for(const rank of [1,2,3]){m.rank=rank;near(calc(s).stats.pureAtk,(rank-1)*50)}
+ m.skill='s0';m.portrait=5;near(calc(s).stats.pureAtk,210);
+});
+test('最后的投掷按出手前激情结算，虚构集沿用独立激情',()=>{
+ const s=mixed(),m=s.team[0];m.cube='最后的投掷';
+ assert.ok(E.controls(s).some(x=>x.key==='throwPassion'));
+ const before=calc(s);s.params.throwPassion=2;near(before.stats.ult-calc(s).stats.ult,3.6);
+ s.team[0]=member('虚构集');s.team[0].cube=m.cube;
+ assert.ok(!E.controls(s).some(x=>x.key==='throwPassion'));
 });

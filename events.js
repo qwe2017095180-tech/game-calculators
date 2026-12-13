@@ -332,7 +332,7 @@ function extend(m,db,has,push,rows){
    hit('谶语之域 · 仪式触发诫',820,99,{kind:'ult',filter:'ge',note:'仅计入术阵下仪式额外触发的诫'});
   }
   find('谶语之域·诫').filter='ge';
-  hit('识骨 · 诫',120,99,{filter:'ge',kind:stage?'ult':'incant',note:'按全体持有骨相结算'});
+  hit('识骨 · 诫',p(3)?150:120,99,{filter:'ge',kind:stage?'ult':'incant',note:'按全体持有骨相结算'});
   pure('骨相 · 受击本源',30,'bone');break;
  case '露西':
   hit('动能守恒',p(4)?200:p(1)?150:100,99,{filter:'lucy'});
@@ -350,10 +350,15 @@ function extend(m,db,has,push,rows){
   hit('峰电位',150,99,{kind:'ult',filter:'peak'});
   turn('上回合两种分析的密钥总数',{multBonus:p(4)?25:15},30,'peak');break;
  case '纳西索斯':
-  turn('回合内仪式消耗激情',{pureAtk:15},5,'beat');
+  turn('回合内仪式消耗激情',{pureAtk:p(4)?22.5:15},5,'beat');
   pure('海浪节奏 · 回合末',0,'beat',{canCrit:true,kind:'ult',scaleMight:true,note:'按已设置的消耗激情层数结算一名持有者'});break;
  case '冷周六':
   turn('石棉鳞片 · 当次层数',{pureAtk:20},99,'shell');
+  turn('本轮已释放0维爆炸',{},1,'shell',{hint:'每层石棉鳞片改为攻击的 '+(p(5)?130:p(3)?100:70)+'%'});
+  if(find('本轮已释放0维爆炸').on){
+   const shell=find('石棉鳞片 · 当次层数');
+   shell.values.pureAtk=(p(5)?130:p(3)?100:70)*shell.stacks;
+  }
   pure('石棉鳞片 · 回合末',50,'shell',{canCrit:true,kind:'ult',scaleMight:true});break;
  case '塞梅尔维斯':hit('回合末 · 真实显露',0,99,{cast:'chase',note:'按总次数结算'});break;
  case '格林杜尔':hit('勇士尘酿鹰 · 独立追击',p(3)?[160,240,400]:[80,120,200],2,{note:'主目标和另一名敌人，可指定第二目标'});break;
@@ -368,7 +373,8 @@ function extend(m,db,has,push,rows){
   if(m.id==='笃笃骨'&&stage>=3)find('毒咒·基础结算').values.pureAtk*=2;
   if(m.id==='蓝手帕'&&stage>=1)find('请进、请进·中毒个数').values.pureAtk*=2;
   break;
- case '铅玻璃':pure('放射治疗 · 回合末',100,'lead');break;
+ case '拉莫纳':pure('中毒 · 回合末',p(3)?50:40,'turnPoison',{note:'一次代表一名敌人的一层中毒结算'});break;
+ case '铅玻璃':pure('放射治疗 · 回合末',p(5)?140:p(4)?130:p(3)?120:p(1)?110:100,'lead');break;
  }
  if(stage&&[302501,303902,304801,305301,304101].includes(id)){
   turn('即兴 · 本回合累计启示',{multBonus:15},99,'improv');

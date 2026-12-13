@@ -105,6 +105,8 @@ async function run(){
    await action('tab:2');const init=await shown();await pg.getByRole('switch',{name:'击败敌人'}).click();assert.ok(await shown()>init);
    const one=await shown();await pg.getByLabel('击败敌人层数').fill('4');await pg.getByLabel('击败敌人层数').blur();assert.ok(await shown()>one);
    const finalStack=await shown();
+   await pg.getByRole('button',{name:'击败敌人减少一层'}).click();assert.ok(await shown()<finalStack);
+   await pg.getByRole('button',{name:'击败敌人设为满层'}).click();assert.equal(await shown(),finalStack);
    await action('save');await pg.fill('#saveName','自定义增益');await action('commit');
    await action('saved');const [customExport]=await Promise.all([pg.waitForEvent('download'),action('export')]);
    const customData=fs.readFileSync(await customExport.path());await action('close');

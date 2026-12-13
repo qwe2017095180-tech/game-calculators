@@ -23,11 +23,15 @@ function modifiers(values){
 function ruleNote(m,r,values=r.values){
  const target=BuffRules.scopeNames[r.target]||(r.target.startsWith('id/')?r.target.slice(3):'自身');
  const filter=r.filter==='any'?'':BuffRules.filterNames[r.filter]||rawChar(m).skills.find(s=>s.id===r.filter)?.name;
- return [target,filter,modifiers(values)].filter(Boolean).join(' · ');
+ return [target,filter,modifiers(values),r.hint].filter(Boolean).join(' · ');
 }
 function ruleLine(m,r,i){
- const tiers=r.tiers>1?sel('rTier.'+i,r.rank,seq(r.tiers).map(k=>[k,k+' 档']),r.name+'档位'):'';
- const layers=r.max>1?numeric('rStack.'+i,r.stacks,r.name+'层数',1,r.max,1,'层'):'';
+ const tiers=r.tiers>1&&!r.byRank?sel('rTier.'+i,r.rank,seq(r.tiers).map(k=>[k,r.options?.[k-1]||k+' 档']),r.name+'档位'):'';
+ const layers=r.max>1?'<span class="layer-controls">'+
+  btn('stepLayer:'+i+':-1','−','layer-btn',r.name+'减少一层')+
+  numeric('rStack.'+i,r.stacks,r.name+'层数',1,r.max,1,'层')+
+  btn('stepLayer:'+i+':1','＋','layer-btn',r.name+'增加一层')+
+  btn('stepLayer:'+i+':max','满','layer-btn',r.name+'设为满层')+'</span>':'';
  return buffLine(r.name,ruleNote(m,r),tiers+layers+flip('switchRule:'+i,r.name,r.on),'rule'+i);
 }
 function addLines(m,group,cube=''){
@@ -83,7 +87,7 @@ function portrayRows(m){
   const tier=i+1,active=E.has(m,tier),allowed=m.portrait>=tier;
   const match=E.portraitMatch(line);
   const covered=specialLevels[m.id]?.includes(tier)||(!specialLevels[m.id]&&match&&c.skills.some(o=>o.name===match[1]&&o.desc.length===match[2].split('/').length))||
-    BuffRules.body[m.id]?.some(d=>d.portraits?.[tier])||(m.added||[]).some(d=>d.group==='portrait'&&d.level===tier)||m.id==='讣告人'&&tier===2;
+    E.rules(m).some(r=>r.levels.includes(tier))||BuffRules.body[m.id]?.some(d=>d.portraits?.[tier]||d.per?.[tier]||d.cap?.[0]===tier)||(m.added||[]).some(d=>d.group==='portrait'&&d.level===tier);
   const right=!allowed?btn('setTier:'+tier,'升至 '+tier+' 塑','minor'):covered?flip('switchNative:'+toId('塑造·'+tier),tier+' 塑',active):btn('addBuff:portrait:'+tier,'填入加成','link');
   return buffLine(tier+' 塑'+(allowed?(covered?' · 已配置':' · 手动补充'):' · 未解锁'),cleanStr(line),right,'p'+tier);
  }).join('');
@@ -223,6 +227,11 @@ function buffAction(act,x,y){
    section.querySelector('.buff-body').hidden=!open;return;
   }
   case 'switchNative':m.off=m.off.includes(x)?m.off.filter(k=>k!==x):[...m.off,x];break;
+  case 'stepLayer':{
+    const rule=E.rules(m)[i],cfg=ruleConfig(m,rule);
+    cfg.stacks=y==='max'?rule.max:Math.min(rule.max,Math.max(1,rule.stacks+Number(y)));
+    cfg.on=true;break;
+  }
   case 'switchRule':{
     const rule=E.rules(m)[i];ruleConfig(m,rule).on=!rule.on;break;
   }

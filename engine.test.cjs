@@ -267,3 +267,45 @@ test('防御转本源使用增益后的防御并跟随技能阶次和塑造',()=
  m.off=['塑造·2'];near(calc(s).targets[0].pure,base*1.6*2);
  m.override={mult:200,targets:1,damage:'现实'};near(calc(s).targets[0].pure,0);
 });
+test('勘破分开计算基础值与层数，关闭高塑后回退',()=>{
+ const s=mixed(),m=s.team[1]=member('阿尔古斯'),initial=calc(s);
+ conditional(m,'勘破',true,4);
+ near(calc(s).stats.dmg-initial.stats.dmg,23);
+ m.portrait=4;near(calc(s).stats.cd-initial.stats.cd,37);
+ m.off=['塑造·4'];near(calc(s).stats.cd-initial.stats.cd,30);
+});
+test('热忱之歌只加主目标，阶次和塑造改变倍率',()=>{
+ const s=mixed(),m=s.team[1]=member('维拉');s.enemy.count=2;
+ s.team[0]=member('马库斯');s.team[0].skill='s2';m.portrait=4;
+ const before=calc(s);conditional(m,'热忱之歌·主目标追加',true,1,3);
+ const after=calc(s);near(after.targets[0].mult-before.targets[0].mult,260);
+ near(after.targets[1].expected,before.targets[1].expected);
+});
+test('同乘按宽檐帽自身面板转赠，切目标不残留',()=>{
+ const s=mixed(),m=s.team[1]=member('宽檐帽');
+ m.portrait=5;m.personal.atkPct=20;
+ const before=calc(s),source=calc(s,1);
+ conditional(m,'同乘·额外行动');near(calc(s).stats.atk-before.stats.atk,source.stats.atk*.08);
+ s.buffTarget=2;near(calc(s).expected,before.expected);
+});
+test('条件穿透不重复，技能阶次与穿透塑造自动取值',()=>{
+ const s=mixed();conditional(s.team[0],'仪式·持有增益');near(calc(s).stats.pen,8);
+ const m=s.team[0]=member('马库斯');m.skill='s1';near(calc(s).stats.pen,0);
+ m.rank=3;near(calc(s).stats.pen,30);
+ const a=s.team[0]=member('爱宠');a.portrait=5;near(calc(s).stats.pen,50);
+});
+test('实用主义与领袖影响分别改变自身和克制队友的系数',()=>{
+ const s=mixed(),m=s.team[1]=member('露西');m.portrait=2;
+ conditional(m,'实用主义');conditional(m,'领袖影响');
+ near(calc(s,1).factors.afflatus,1.5);near(calc(s).factors.afflatus,1);
+ s.enemy.afflatus='兽';near(calc(s).factors.afflatus,1.5);
+});
+test('镜头注脚跟随增幅，收到请回答的双满开关一次计足六层',()=>{
+ const s=mixed(),m=s.team[0]=member('新巴别塔');
+ m.cube='镜头注脚';const base=calc(s).stats.def;
+ conditional(m,'岩灵感·现实防御');near(calc(s).stats.def,base*1.18);
+ m.amp=5;const bonus=Number(data.psychubes[m.cube].desc[4].match(/现实防御提升(\d+)%/)[1]);
+ near(calc(s).stats.def,base*(1+bonus/100));
+ m.cube='收到请回答';m.amp=1;const before=calc(s);
+ conditional(m,'双满额外加成·计六层');near(calc(s).stats.cd-before.stats.cd,12);
+});

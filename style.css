@@ -629,3 +629,11 @@ h1,h2,h3,h4,.who strong,.title-button{font-family:var(--serif);font-weight:700}
 .new-buff .number-group .number{width:100px}
 @media(max-width:660px){.new-buff .number-group .number{width:100%}.number-group>.fields{gap:9px 12px}}
 
+.layer-controls{display:flex;align-items:center;gap:3px}
+.buff-ctrl .layer-controls .number{width:66px;padding-inline:6px}
+.layer-btn{padding:0;width:29px;height:32px;border:1px solid var(--line);border-radius:6px;color:var(--gold);background:transparent;font-size:14px}
+.layer-btn:hover{background:#edc98718}
+.buff-line:has(.layer-controls){flex-wrap:wrap}
+.buff-line:has(.layer-controls) .grow{min-width:140px}
+.buff-line:has(.layer-controls) .buff-ctrl{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+@media(max-width:550px){.buff-line:has(.layer-controls) .grow{flex-basis:100%}}

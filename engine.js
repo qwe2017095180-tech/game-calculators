@@ -58,7 +58,7 @@ function controls(s){
  return list;
 }
 function portraitMatch(line){
- return line.match(/^【([^】]+)】(?:在咒语1\/2\/3阶时，)?(?:对敌方全体)?造成的?(?:现实|精神|本源)创伤提升至(\d+(?:\/\d+){0,2})%(?:[；。，,]|$)/);
+ return line.match(/^【([^】]+)】(?:在咒语1\/2\/3阶时?，)?(?:对敌方全体)?造成的?(?:现实|精神|本源)创伤提升至(\d+(?:\/\d+){0,2})%(?:[；。，,]|$)/);
 }
 function options(m){
  const c=ch(m),out=[];
@@ -123,6 +123,8 @@ function calc(state,index=0){
  const name=s.name,ult=s.kind==='ult',hand=!!m.override,carry=index===state.buffTarget;
  const count=cap(e.count,1,5),effects=[],warnings=[],notes=[];
  if(!recommended[m.id]&&!hand)notes.push('按图鉴基础倍率和已配置的效果计算。请核对天赋、塑造和额外段，未计入的部分可在增益效果中补充。');
+ const transfers=[];
+ let forcedAffinity=0,allyAffinity=0,extraMain=0,guaranteed=false;
  const S=team.map(a=>panel(a)),v=S[index];
  for(const z of S)for(const k in labels)z[k]+=Number(state.extra?.[k]||0);
  const describe=d=>Object.entries(d).map(([k,n])=>labels[k]+' '+(n>=0?'+':'')+round(n)+(['atk','hp','flat','def'].includes(k)?'':'%')).join(' · ');
@@ -132,8 +134,23 @@ function calc(state,index=0){
      if(!row.on||(hand&&row.intrinsic))continue;
      for(const [j,z] of S.entries()){
        if(!B.applies(row,state,owner,j,s,db))continue;
-       for(const [key,value] of Object.entries(row.values))z[key]+=value;
-       if(j===index)effects.push({owner,id:row.id||row.name,manual:true,on:true,source:row.cube||({body:'本体天赋',portrait:'塑造'})[row.group],name:row.name,desc:describe(row.values)});
+       if(row.special==='main'){
+        if(j===index)extraMain+=row.values.multBonus;
+       }else if(row.special==='allyAffinity'){
+        if(j===index)allyAffinity=has(a,2)?.2:.1;
+       }else if(row.special==='strong'){
+        if(j===index)forcedAffinity=has(a,2)?1.5:1.4;
+       }else if(['shareCd','shareDmg','empathy','ride'].includes(row.special)){
+        if(j===index)transfers.push({owner,a,row});
+        continue;
+       }
+       const changes={...row.values};
+       if(row.special==='feather'){
+        if(!ult){delete changes.multBonus;delete changes.pen}
+        else if(row.stacks===10&&j===index)guaranteed=true;
+       }
+       if(row.special!=='main')for(const [key,value] of Object.entries(changes))z[key]+=value;
+       if(j===index)effects.push({owner,id:row.id||row.name,manual:true,on:true,source:row.cube||({body:'本体天赋',portrait:'塑造'})[row.group],name:row.name,desc:describe(changes)||row.hint});
      }
    }
  }
@@ -262,6 +279,18 @@ function calc(state,index=0){
  }
 
 
+ // 先快照来源面板，避免转赠效果互相放大。
+ for(const {owner,a,row,gain} of transfers.map(t=>{
+   const {owner,a,row}=t,z=S[owner];
+   const gain=row.special==='ride'?{atk:z.atk*(has(a,5)?.08:.05)}:
+    row.special==='empathy'?{atk:z.hp*(has(a,3)?.30:.20)*row.rank/4*(has(a,1)?.13:.10)}:
+    row.special==='shareCd'?{cd:z.cd*(has(a,2)?.15:.10)}:
+    {dmg:Math.min(has(a,2)?90:78,Math.max(0,z.dmg)*(has(a,2)?1.6:1.4))};
+   return {...t,gain};
+ })){
+   for(const [k,n] of Object.entries(gain))v[k]+=n;
+   effects.push({owner,id:row.id,manual:true,on:true,source:'本体天赋',name:row.name,desc:describe(gain)});
+ }
  let mult=s.mult,main=0,hp=0,bonusHP=0,randomHits=0,randomHP=0,stored=0;
  if(!hand)switch(name){
  case '神圣之尤伊克':{
@@ -299,19 +328,20 @@ function calc(state,index=0){
  if(s.manual&&!hand)warnings.push('没有识别到可用的直接攻击，可调整倍率后估算。');
  if(ult&&m.id==='诺谛卡'&&!hand)s.summary=randomHits?randomHits+' 段随机攻击 + 全体终击':'千万个春天';
  if(meal&&(hp||bonusHP))notes.push('每段以最大生命替代攻击时，计入饱餐致意的额外攻击 '+round(meal)+'。');
+ main+=extraMain;
  const strong={'木':'星','星':'岩','岩':'兽','兽':'木','灵':'智','智':'灵'};
  const el=name==='聚合射线'?'岩':name==='迈向群星'?'星':c.afflatus;
  const isStrong=el.split('/').some(x=>strong[x]===e.afflatus);
  const genesis=s.damage==='本源';
  const shred=v.shred+(s.damage==='精神'?v.mentalShred:v.realShred);
  const defense=genesis?0:(s.damage==='精神'?e.mental:e.real)*Math.max(0,1-shred/100)*(1-cap(v.pen,0,100)/100);
- const hit=cap(v.crit-e.critRes,0,100)/100;
+ const hit=guaranteed?1:cap(v.crit-e.critRes,0,100)/100;
  v.cd+=Math.max(0,v.crit-e.critRes-100)*Math.max(overflow,v.overflow/100);
  const critFactor=genesis?1:Math.max(1,(v.cd-e.critDef)/100);
  const crit=1+hit*(critFactor-1);
  const dmg=Math.max(0,genesis?pct(v.genesis):pct(v.dmg-e.reduce));
  const might=genesis?1:Math.max(0,pct((ult?v.ult*(mightDouble?2:1):v.incant)+(tool(m)?v.tool:0)));
- const afflatus=isStrong&&!genesis?1.3:1,final=Math.max(0,pct(v.final));
+ const afflatus=genesis?1:forcedAffinity||(isStrong?1.3+allyAffinity:1),final=Math.max(0,pct(v.final));
  const coefficient=dmg*might*afflatus*final;
  const base=ratio=>Math.max(0,(ratio?ratio*v.hp+meal:v.atk)-defense);
  const extra=(bonusHP?base(bonusHP):0)+(randomHits?base(randomHP)*randomHits/count:0);
@@ -320,7 +350,7 @@ function calc(state,index=0){
   notes.push('各命中目标追加倍率 '+round(v.multBonus)+'%，计入技能倍率。');
  }
  const pure=Math.max(0,(v.atk*v.pureAtk+v.hp*v.pureHp+v.def*v.pureDef)/100)*Math.max(0,pct(v.genesis))*final;
- const canCrit=!genesis&&['37','爱兹拉'].includes(m.id);
+ const canCrit=!genesis&&(['37','爱兹拉'].includes(m.id)||m.id==='蓝手帕'&&ult);
  if(v.pureDef)notes.push('本次现实防御 '+round(v.def)+'，按 '+round(v.pureDef)+'% 换算。');
  if(pure)notes.push('每个命中目标另外结算 '+round(pure)+' 本源创伤'+(canCrit?'，可暴击。':'，不暴击。'));
  const targets=Array.from({length:Math.min(s.targets,count)},(_,j)=>{

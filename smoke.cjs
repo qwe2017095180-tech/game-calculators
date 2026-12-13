@@ -54,6 +54,9 @@ async function run(){
    await pg.reload();await action('page:practice');assert.equal(await drillSum(),final);
    await action('drill:free');await action('drill:clear:free');await action('drill:rank:3');await action('drill:play:0');
    await fit('自由排牌');await action('page:calc');
+   await action('save');assert.equal(await pg.locator('.save-preview strong').innerText(),'551,968');
+   await action('commit');await action('saved');await action('load:0');
+   assert.equal(await shown(),551968);await action('saved');await action('delete:0');await action('remove:0');await action('close');
    assert.equal(await shown(),551968);
    }
    await fit('薪血队');await snap('main');
@@ -69,7 +72,7 @@ async function run(){
    await fill('params.blood',48);await action('tab:0');await action('portrait:5');assert.ok(await shown()>551968);
    await action('choose:s1');const rank1=await shown();await action('tier:3');assert.ok(await shown()>rank1);
    const rank3=await shown();await field('enemy.count').selectOption('3');assert.ok(Math.abs(await shown()-2*rank3)<=1);
-   await action('details');assert.equal(await pg.locator('.target-row').count(),3);await fit('出手明细');await action('close');
+   await action('details');assert.equal(await pg.locator('.target-row').count(),3);assert.ok(await pg.locator('.part-line').count()>0);await fit('出手明细');await action('close');
    await action('override');await fill('custom.mult',235);await field('custom.damage').selectOption('本源');await action('applyCustom');
    assert.match(await body(),/本源创伤/);await action('override');await action('clearCustom');
    await action('reset');await action('confirmReset');assert.equal(await shown(),551968);

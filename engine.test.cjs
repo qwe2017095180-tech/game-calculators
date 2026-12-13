@@ -437,3 +437,50 @@ test('普通咒语强化不叠加到归谬，互斥占卜不同时结算',()=>{
  conditional(g,'土星占卜');conditional(g,'火星占卜');
  assert.equal(E.rules(g).filter(r=>r.excludes&&r.on).length,1);
 });
+test('固定阶次的术具、即兴与特殊技能不因其他卡切阶消失',()=>{
+ for(const [id,name] of [['赫多涅','金镞所向'],['双生舞伶','聚合射线'],['鹭鸶剪','即兴咒语'],['无名者','纤弱者的自毁']]){
+  const m=member(id);m.rank=3;
+  const item=options(m).find(x=>x.name===name);
+  assert.equal(item.max,1);assert.equal(item.rank,1);
+  if(id==='无名者')assert.equal(item.kind,'ult');
+ }
+});
+test('鬃毛沙砾按目标独立处理倍率、暴击和溢出转化',()=>{
+ const s=mixed(),m=s.team[0]=member('鬃毛沙砾');s.enemy.count=2;m.portrait=5;
+ const x=calc(s),[a,b]=x.targets;
+ near(a.mult,550);near(b.mult,300);near(a.hit,1);near(b.hit,x.stats.crit/100);
+ near(a.critical/a.normal,(x.stats.cd+x.stats.crit)/100);near(b.critical/b.normal,x.stats.cd/100);
+ unlock(m,4,2);conditional(m,'脉络点 · 主目标追加',true,3);
+ const y=calc(s);near(y.targets[0].hit,y.targets[1].hit);near(y.targets[0].mult-y.targets[1].mult,4400);
+});
+test('黏土加成对主副目标各自只计一次，覆盖倍率后去掉附加段',()=>{
+ const s=mixed(),m=s.team[0]=member('波泽蒂');s.enemy.count=3;m.portrait=4;
+ const base=calc(s);conditional(m,'仪式消耗黏土',true,3);
+ const x=calc(s);near(x.stats.ult-base.stats.ult,24);
+ near(x.targets[0].mult,1680);near(x.targets[1].mult,1440);
+ m.override={mult:210,targets:2,damage:'现实'};near(calc(s).skill.mult,210);
+});
+test('移情伤害使用生命上限与塑造，致命小调使用攻击与阶次',()=>{
+ const s=mixed(),m=s.team[0]=member('卡卡尼亚');m.portrait=5;
+ conditional(m,'移情 · 附加本源',true,1,2);
+ let x=calc(s);near(x.targets[0].pure,x.stats.hp*.3*.5*13);
+ m.skill='s1';m.rank=2;x=calc(s);near(x.targets[0].pure,x.stats.hp*.3*.5*3.1);
+ const d=s.team[0]=member('邓肯先生');d.skill='s1';d.portrait=1;d.rank=3;
+ conditional(d,'致命小调 · 目标生命低于 50%');x=calc(s);near(x.targets[0].pure,x.stats.atk*2.5);
+});
+test('行动区合计倍率封顶，灵犀与引擎随塑造和阶次变化',()=>{
+ const s=mixed(),m=s.team[0]=member('环状水星');m.skill='s1';
+ conditional(m,'行动区 · 二阶咒语',true,4);conditional(m,'行动区 · 三阶咒语',true,4);near(calc(s).skill.mult,410);
+ const r=s.team[0]=member('小瑞安侬');r.skill='s4';r.portrait=5;
+ conditional(r,'灵犀 · 黑莓唤回术',true,10);near(calc(s).skill.mult,10000);near(calc(s).factors.afflatus,1.3);
+ const a=s.team[0]=member('狩勋女巫红弩箭');a.skill='s1';a.rank=3;a.portrait=2;
+ conditional(a,'雷鸣引擎或极限速度',true,1,2);near(calc(s).skill.mult,4500);
+ const h=s.team[0]=member('小春雀儿');h.skill='s1';h.rank=2;h.portrait=2;
+ conditional(h,'往日怀表 · 削弱、异常或控制');near(calc(s).skill.mult,330);
+});
+test('生命段与随机段分开列出，次数为零时只保留独立追加',()=>{
+ const s=preset();s.enemy.count=3;conditional(s.team[0],'地母加护 · 地母之口',true,2);
+ const x=calc(s);assert.ok(E.parts(x).some(t=>t.key==='random'&&t.value>0));
+ for(const n of [0,1,3])near(E.parts(x,n).reduce((sum,t)=>sum+t.value,0),E.repeated(x,n));
+ near(E.parts(x,0).reduce((sum,t)=>sum+t.value,0),x.additions[0].expected);
+});

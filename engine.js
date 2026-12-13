@@ -63,7 +63,7 @@ function portraitMatch(line){
 function options(m){
  const c=ch(m),out=[];
  for(const s of c.skills){
-   const max=s.desc.length,rank=cap(m.rank,1,max),desc=s.desc[rank-1],name=s.name;
+   const max=B.T.rankCount(s),rank=cap(m.rank,1,max),desc=s.desc[rank-1],name=s.name;
    const matches=desc.match(/(\d+(?:\.\d+)?)\s*%\s*的?(现实|精神|本源)(?:创伤|伤害)/);
    const nau=name==='神圣之尤伊克';
    if(!nau&&name!=='献身于裂隙'&&(!matches||!/(攻击|造成|追击|附加)/.test(desc)))continue;
@@ -76,15 +76,19 @@ function options(m){
    if(custom&&has(m,custom[0]))mult=custom[rank];
    const alternate=B.T.dream(m);
    if(!recommended[m.id]&&!(alternate.stage&&alternate.branch.portraits))c.portray.forEach((line,j)=>{
-    const match=portraitMatch(line);
+    const match=portraitMatch(line.replaceAll('%/','/'));
     if(has(m,j+1)&&match&&match[1]===name&&match[2].split('/').length===max)mult=Number(match[2].split('/')[rank-1]);
    });
    mult=B.T.printedRatio(m,s.id,rank,mult,has);
+   if(name==='魔像诉以沉默'&&has(m,4))mult=1200;
+   if(name==='极限俯冲'&&has(m,2))mult=300*rank;
+   if(name==='虫虫黑莓唤回术')mult=has(m,5)?5000:has(m,2)?3000:1500;
    if(name==='未来，近在咫尺')mult=B.counterRatio(m);
    if(name==='荒唐的目击证词')mult=has(m,5)?800:has(m,1)?725:650;
    if(name==='扑捉夜色的生灵'&&has(m,1))mult=800;
    const targets=nau?99:/群体攻击|敌方全体|所有敌方/.test(desc)?Number(desc.match(/(\d+)名(?:敌|目标)/)?.[1]||99):1;
-   out.push({id:s.id,name,kind:s.ult?'ult':'incant',type:s.ult?'仪式':tool(m)?'术具':'咒术',damage:matches?.[2]||c.type,rank,max,mult,targets,desc,manual:false});
+   const ritual=s.ult||desc.includes('视为至终的仪式');
+   out.push({id:s.id,name,kind:ritual?'ult':'incant',type:ritual?'仪式':tool(m)?'术具':'咒术',damage:matches?.[2]||c.type,rank,max,mult,targets,desc,manual:false});
  }
  if(m.id==='塞梅尔维斯')out.push({id:'chase',name:'真实显露',kind:'incant',type:'追加',damage:'现实',max:1,rank:1,mult:has(m,3)?120:80,targets:99,desc:'野性状态下的回合末攻击。失血次数可在增益效果中调整。'});
  if(m.id==='诺谛卡')out.push({id:'mother',name:'地母之口',kind:'incant',type:'追加',damage:'现实',max:1,rank:1,mult:150,targets:99,desc:'地母加护期间的全体追加攻击，包含按自身最大生命结算的附加段。'});
@@ -126,7 +130,7 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  };
  const stage=dream(state.team[index]).stage;
  const baseBoosts=[],pending=[];
- let extraLife=0;
+ let extraLife=0,mainCrit=0,clay=0,mercury=0;
 
  const {team,enemy:e}=state,m=team[index],c=ch(m),q={...defaults,...state.params};
  if(stage<3&&m.id==='虚构集'){q.mono=Math.min(q.mono,20);q.chorus=Math.min(q.chorus,20)}
@@ -174,6 +178,11 @@ function calc(state,index=0,event=null,mainOrdinal=1){
      for(const [j,z] of S.entries()){
        if(!B.applies(row,state,owner,j,s,db))continue;
        if(row.special==='excludeTarget'&&state.buffTarget===j)continue;
+       if(j===index&&!hand){
+        if(row.special==='clay')clay=row.stacks*(has(a,4)?80:50);
+        if(row.special==='mercury')mercury+=row.values.multBonus;
+        if(row.special==='mainCrit')mainCrit=row.values.crit;
+       }
        if(row.boost&&j===index&&!hand){
         baseBoosts.push(printed*row.boost/100*(row.special==='knight'?count*(event?.automatic?1:2):1));
         if(row.name==='双重底牌'||row.name==='永生之血达到三阶')guaranteed=true;
@@ -197,7 +206,7 @@ function calc(state,index=0,event=null,mainOrdinal=1){
         if(!ult){delete changes.multBonus;delete changes.pen}
         else if(row.stacks===10&&j===index)guaranteed=true;
        }
-       if(row.special!=='main')for(const [key,value] of Object.entries(changes))z[key]+=value;
+       if(!['main','mainCrit','mercury'].includes(row.special))for(const [key,value] of Object.entries(changes))z[key]+=value;
        if(j===index)effects.push({owner,id:row.id||row.name,manual:true,on:true,source:row.cube||({body:'本体天赋',portrait:'塑造'})[row.group],name:row.name,desc:describe(changes)||row.hint});
      }
    }
@@ -391,7 +400,13 @@ function calc(state,index=0,event=null,mainOrdinal=1){
   if(name==='荒唐的目击证词'&&stage>=3)mult+=q.plan*50;
   mult+=baseBoosts.reduce((a,b)=>a+b,0);
  }
- main+=extraMain;
+ if(!hand){
+  main+=extraMain+clay;
+  mult+=clay+Math.min(250,mercury);
+  if(clay)notes.push('黏土为全体追加 '+clay+'%，主目标另加 '+clay+'%。');
+  if(mercury)notes.push('行动区高阶咒语共追加 '+Math.min(250,mercury)+'%（上限 250%）。');
+  if(mainCrit)notes.push('主目标额外暴击率 +'+mainCrit+'%，溢出部分转为暴击创伤。副目标独立计算。');
+ }
  if(event?.repeat){
   const scale=event.repeat>=3?1:.5;
   mult+=printed*scale;
@@ -410,14 +425,18 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  const shred=v.shred+(s.damage==='精神'?v.mentalShred:v.realShred);
  const defense=genesis?0:(s.damage==='精神'?e.mental:e.real)*Math.max(0,1-shred/100)*(1-cap(v.pen,0,100)/100);
  const hit=guaranteed?1:cap(v.crit-e.critRes,0,100)/100;
- v.cd+=Math.max(0,v.crit-e.critRes-100)*Math.max(overflow,v.overflow/100);
+ const baseCd=v.cd,conversion=Math.max(overflow,v.overflow/100);
+ v.cd+=Math.max(0,v.crit-e.critRes-100)*conversion;
  const critFactor=genesis?1:Math.max(1,(v.cd-e.critDef)/100);
  const crit=1+hit*(critFactor-1);
+ const primaryHit=mainCrit&&!guaranteed?cap(v.crit+mainCrit-e.critRes,0,100)/100:hit;
+ const primaryFactor=mainCrit?Math.max(1,(baseCd-e.critDef+Math.max(0,v.crit+mainCrit-e.critRes-100)*Math.max(1,conversion))/100):critFactor;
+ const primaryCrit=1+primaryHit*(primaryFactor-1);
  const dmg=Math.max(0,genesis?pct(v.genesis):pct(v.dmg-e.reduce));
  const both=stage>=2&&m.id==='未锈铠'||stage>=1&&dream(m).branch?.id===303201||stage>=4&&m.id==='露西';
  const other=ult?(stage>=3&&m.id==='贝丽尔'?v.incant:0):both?v.ult:0;
  const might=genesis?1:Math.max(0,pct((ult?v.ult*(mightDouble?2:1):v.incant)+other+(tool(m)?v.tool:0)));
- const afflatus=genesis?1:forcedAffinity||(isStrong?1.3+allyAffinity:1),final=Math.max(0,pct(v.final));
+ const afflatus=genesis?1:forcedAffinity||(isStrong||!hand&&name==='虫虫黑莓唤回术'?1.3+allyAffinity:1),final=Math.max(0,pct(v.final));
  const coefficient=dmg*might*afflatus*final*(event?.scale||1);
  const base=ratio=>Math.max(0,(ratio?ratio*v.hp+meal:v.atk)-defense);
  const extra=(extraLife?base(extraLife):0)+(bonusHP?base(bonusHP):0);
@@ -432,9 +451,12 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  if(v.pureDef)notes.push('本次现实防御 '+round(v.def)+'，按 '+round(v.pureDef)+'% 换算。');
  if(pure)notes.push('每个命中目标另外结算 '+round(pure)+' 本源创伤'+(canCrit?'，可暴击。':'，不暴击。'));
  const targets=Array.from({length:Math.min(s.targets,count)},(_,j)=>{
-  const k=(mult+(j?0:main))/100,x=base(hp)*k+extra+(randomHits?base(randomHP)*randomHits*(focus?Number(j===focus-1):1/count):0),y=Math.max(0,stored*(j?.5:1)+v.flat);
-  return {raw:x,fixed:y,pure:pure*(canCrit?crit:1),mult:k*100,
-    normal:x*coefficient+y+pure,critical:x*coefficient*critFactor+y+pure*(canCrit?critFactor:1),expected:x*coefficient*crit+y+pure*(canCrit?crit:1)};
+  const k=(mult+(j?0:main))/100;
+  const random=randomHits?base(randomHP)*randomHits*(focus?Number(j===focus-1):1/count):0;
+  const x=base(hp)*k+extra+random,y=Math.max(0,stored*(j?.5:1)+v.flat);
+  const rate=j?crit:primaryCrit,criticalRate=j?critFactor:primaryFactor;
+  return {raw:x,direct:base(hp)*k*coefficient*rate,life:extra*coefficient*rate,random:random*coefficient*rate,fixed:y,pure:pure*(canCrit?rate:1),mult:k*100,hit:j?hit:primaryHit,
+    normal:x*coefficient+y+pure,critical:x*coefficient*criticalRate+y+pure*(canCrit?criticalRate:1),expected:x*coefficient*rate+y+pure*(canCrit?rate:1)};
  });
  s.mult=mult+main;
  if(stable)for(const target of targets){
@@ -454,7 +476,7 @@ function calc(state,index=0,event=null,mainOrdinal=1){
    const times=[1,1,Math.max(0,row.stacks-2)];
    for(let j=0;j<Math.min(3,row.stacks);j++){
     const x=calc(next,index,{...def,rank,title:row.name,repeat:j+1});
-    additions.push({name:row.name+(j===2?' · 第三次起':' · 第'+(j+1)+'次'),count:times[j],normal:x.normal*times[j],critical:x.critical*times[j],expected:x.expected*times[j]});
+    additions.push({name:row.name+(j===2?' · 第三次起':' · 第'+(j+1)+'次'),count:times[j],distribution:x.distribution.map(t=>t*times[j]),normal:x.normal*times[j],critical:x.critical*times[j],expected:x.expected*times[j]});
    }
    continue;
   }
@@ -485,8 +507,19 @@ function calc(state,index=0,event=null,mainOrdinal=1){
  if(replacesMain)distribution.fill(0);
  const total=k=>(replacesMain?0:sum(k))+additions.reduce((n,a)=>n+a[k],0);
  const postLimit=!event&&mainOrdinal===1&&limited&&!replacesMain?calc(state,index,null,limited+1):null;
- return {postLimit,limited,distribution,replacesMain,normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,warnings,notes,skill:s,
-  factors:{raw:targets[0].raw,dmg,crit,might,afflatus,final},defense,hit};
+ return {postLimit,limited,distribution,usesHp:!!hp,replacesMain,normal:total('normal'),critical:total('critical'),expected:total('expected'),additions,targets,stats:v,effects,warnings,notes,skill:s,
+  factors:{raw:targets[0].raw,dmg,crit:primaryCrit,might,afflatus,final},defense,hit:primaryHit};
+}
+// 取最终命中的分项，重复时只有主出手乘次数，超出限次的部分使用失效后的面板。
+function parts(x,count=1){
+ const tail=x.postLimit?Math.max(0,count-x.limited):0;
+ const take=(v,key)=>v.targets.reduce((a,t)=>a+t[key],0);
+ const rows=['direct','life','random','pure','fixed'].map(key=>{
+  const value=x.replacesMain?0:take(x,key)*(count-tail)+(tail?take(x.postLimit,key)*tail:0);
+  return {key,value};
+ });
+ for(const a of x.additions)rows.push({key:'event',name:a.name,count:a.count,value:a.expected});
+ return rows;
 }
 function repeated(x,count,key='expected'){
  const events=x.additions.reduce((sum,a)=>sum+a[key],0);
@@ -585,7 +618,7 @@ function perEnemy(x,count=1){
  }
  return out;
 }
-const api={perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
+const api={parts,perEnemy,nextRound,repeated,has,rules,portraitMatch,equipment,init(data){db=data;return api},labels,member,preset,options,controls,calc,panel,hasStats,isMaterial,equippable};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.RE=api;
 

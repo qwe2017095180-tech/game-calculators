@@ -117,6 +117,7 @@ const upgrades={
   {"name":"见习舞术","stats":{},"filter":"s1","level":2,"enabled":true,"boost":100},
   {"name":"通灵之媒额外易伤","stats":{"dmg":80},"target":"team","level":2},
   {"name":"仪式强化","stats":{},"filter":"s0","level":3,"enabled":true,"boost":700},
+  {"name":"脉络点 · 主目标追加","stats":{"multBonus":800},"max":10,"filter":"s0","level":4,"special":"main"},
   {"name":"仪式主目标","stats":{"multBonus":1750},"filter":"s0","level":3,"enabled":true,"special":"main"}
  ],
  "307301": [
@@ -286,7 +287,7 @@ function extend(m,db,has,push,rows){
  }
  function cast(skillId,title,extra={}){
   const s=db.chars[m.id].skills.find(x=>x.id===skillId);
-  if(s)hit(title||s.name,s.desc.map(()=>0),1,{cast:skillId,...extra});
+  if(s)hit(title||s.name,Array(rankCount(s)).fill(0),1,{cast:skillId,...extra});
  }
  function find(name){return rows.find(r=>r.name===name)}
 
@@ -533,7 +534,11 @@ function extend(m,db,has,push,rows){
  const candidates=db.chars[m.id].skills.filter(s=>!s.ult&&s.desc.some(t=>/造成[\d.]+%的?(现实|精神)创伤/.test(t))&&!rows.some(r=>r.event?.cast===s.id));
  for(const s of candidates)cast(s.id,'额外释放 · '+s.name,{generic:true,note:'按所选阶次独立结算，不重复触发其他追击'});
 }
-const api={migrate,printedRatio,extend,dream,dreamKey,filters};
+function rankCount(skill){
+ const missing=skill.desc.findIndex(t=>!t||!t.replace(/["\s]/g,''));
+ return missing>0?missing:skill.desc.length;
+}
+const api={rankCount,migrate,printedRatio,extend,dream,dreamKey,filters};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.TurnEffects=api;
 })();

@@ -23,6 +23,10 @@ function exercise(m){
   const x=E.calc(state);
   assert([x.normal,x.critical,x.expected,...Object.values(x.stats)].every(Number.isFinite),m.id+' '+m.cube+' '+skill.name);
   assert(Math.abs(E.perEnemy(x,2).reduce((sum,n)=>sum+n,0)-E.repeated(x,2))<Math.max(1,E.repeated(x,2))*1e-8,m.id+' '+skill.name);
+  for(const times of [0,1,6]){
+   const amount=E.parts(x,times).reduce((sum,part)=>sum+part.value,0);
+   assert(Math.abs(amount-E.repeated(x,times))<Math.max(1,amount)*1e-8,m.id+' '+skill.name+' 明细不平');
+  }
   cases++;
  }
 }

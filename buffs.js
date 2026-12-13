@@ -414,6 +414,8 @@ const body={
   {"name":"至终的仪式","stats":{"crit":20},"filter":"ult"}
  ],
  "环状水星": [
+  {"name":"行动区 · 二阶咒语","stats":{"multBonus":30},"max":9,"special":"mercury","filter":"s1","hint":"与三阶合计上限 250%"},
+  {"name":"行动区 · 三阶咒语","stats":{"multBonus":50},"max":5,"special":"mercury","filter":"s1","hint":"与二阶合计上限 250%"},
   {"name":"自我的聚焦","stats":{"crit":[20,25,30]},"target":"team"},
   {"name":"宇宙能量至少9层","stats":{"cd":30},"target":"team","portraits":{"2":{"cd":50}}},
   {"name":"宇宙能量至少16层","stats":{"incant":20},"target":"team","portraits":{"2":{"incant":30}}}
@@ -430,6 +432,7 @@ const body={
   {"name":"消耗灵光时溢暴转化","stats":{"overflow":100,"multBonus":[60,90,150]},"filter":"s1","byRank":true,"portraits":{"1":{"multBonus":[90,130,200]},"5":{"multBonus":[110,160,240]}}}
  ],
  "小春雀儿": [
+  {"name":"往日怀表 · 削弱、异常或控制","filter":"s1","stats":{"multBonus":[20,30,50]},"portraits":{"2":{"multBonus":[40,60,100]}},"byRank":true},
   {"name":"表象与真实之间","stats":{"crit":40,"overflow":100},"filter":"ult","portraits":{"1":{"crit":70},"4":{"crit":100}}},
   {"name":"指间镜片","stats":{"pen":30},"filter":"s2","portraits":{"3":{"pen":40}}},
   {"name":"弱点感知","stats":{"realShred":20,"cd":20},"target":"team"}
@@ -462,6 +465,8 @@ const body={
   {"name":"捉鬼时间·强化后","stats":{"dmg":15,"pen":15}}
  ],
  "鬃毛沙砾": [
+  {"name":"万物之灵 · 主目标追加","filter":"s0","special":"main","stats":{"multBonus":250},"enabled":true},
+  {"name":"万物之灵 · 主目标暴击","filter":"s0","special":"mainCrit","stats":{"crit":20},"portraits":{"2":{"crit":60},"5":{"crit":100}},"enabled":true,"hint":"仅主目标，溢出暴击率转为暴击创伤"},
   {"name":"通灵之媒","stats":{"dmg":[10,20,30],"shred":15},"target":"team"}
  ],
  "兔毛手袋": [
@@ -485,6 +490,7 @@ const body={
   {"name":"命题澄清·穿透","stats":{"pen":25},"filter":"s2","byRank":true}
  ],
  "小瑞安侬": [
+  {"name":"灵犀 · 黑莓唤回术","filter":"s4","stats":{"multBonus":150},"max":5,"cap":[2,7],"portraits":{"2":{"multBonus":300},"5":{"multBonus":500}}},
   {"name":"群鸟之歌","stats":{"incant":30,"ult":30},"target":"team","portraits":{"1":{"incant":45,"ult":45}}},
   {"name":"加护·降低暴击防御","stats":{"cd":15},"target":"team","portraits":{"3":{"cd":20}}},
   {"name":"加护·提升创伤","stats":{"dmg":15},"target":"team","portraits":{"3":{"dmg":20}}},
@@ -497,6 +503,7 @@ const body={
   {"name":"礼仪","stats":{"ult":3},"max":100,"target":"target"}
  ],
  "邓肯先生": [
+  {"name":"致命小调 · 目标生命低于 50%","filter":"s1","stats":{"pureAtk":[60,90,150]},"byRank":true,"portraits":{"1":{"pureAtk":[100,150,250]}},"hint":"按命中目标均满足条件估算"},
   {"name":"子弹种类","stats":{"crit":10},"max":20,"filter":"ult","portraits":{"2":{"crit":20}}}
  ],
  "阿夫西维": [
@@ -641,14 +648,14 @@ const body={
  ],
  "波泽蒂": [
   {"name":"可塑黏土","stats":{"crit":3,"cd":6},"max":15},
-  {"name":"仪式消耗黏土","stats":{"ult":4},"max":15},
+  {"name":"仪式消耗黏土","stats":{"ult":4},"max":15,"filter":"s0","special":"clay","portraits":{"4":{"ult":8}},"hint":"每枚另加 50% 全体倍率和 50% 主目标倍率，四塑各提升至 80%"},
   {"name":"泥土护身","stats":{"dmg":12},"max":3,"portraits":{"2":{"dmg":18}}}
  ],
  "狩勋女巫红弩箭": [
   {"name":"增压","stats":{"incant":6},"max":10,"portraits":{"4":{"incant":10}}},
   {"name":"弹药装填","stats":{"ult":2.5},"max":20,"portraits":{"4":{"ult":5}}},
   {"name":"消耗六层弹药装填","stats":{"ult":100,"cd":100,"pen":20,"multBonus":1800},"filter":"s0","portraits":{"3":{"multBonus":3600,"ult":180,"cd":180,"pen":50}}},
-  {"name":"雷鸣引擎或极限速度","stats":{"dmg":[10,20]}},
+  {"name":"雷鸣引擎或极限速度","filter":"s1","stats":{"dmg":[10,20]},"options":["雷鸣引擎","极限速度"],"portraits":{"2":{}}},
   {"name":"试试杀手锏·主目标追加","stats":{"multBonus":900},"portraits":{"3":{"multBonus":1800}},"filter":"s0","special":"main","enabled":true}
  ],
  "伊芙琳": [
@@ -778,6 +785,7 @@ const body={
   {"name":"高温焊合","stats":{"mentalShred":1},"max":50,"target":"team","portraits":{"1":{"mentalShred":2}}}
  ],
  "卡卡尼亚": [
+  {"name":"移情 · 附加本源","stats":{},"options":["25%","50%","75%","100%"],"hint":"按当前移情占上限的比例计算潜意识或仪式伤害","portraits":{"3":{},"4":{},"5":{}}},
   {"name":"心理慰藉","stats":{"atk":300},"target":"target","portraits":{"1":{"atk":400}}},
   {"name":"心理慰藉·移情储量","stats":{},"target":"target","special":"empathy","options":["25%","50%","75%","100%"],"hint":"按移情上限比例追加攻击，基础攻击加成需开启「心理慰藉」","portraits":{"1":{},"3":{}}}
  ],
@@ -887,6 +895,8 @@ function rules(m,db){
   if(m.id==='贝丽尔'&&def.name.startsWith('光晕')&&has(m,5))max=40;
   if(cube==='形影相随')max=Math.ceil(10/percentages[1]);
   if(m.id==='露西'&&def.name==='数据迭代'&&has(m,5))max=6;
+  if(m.id==='小瑞安侬'&&def.filter==='s4'&&has(m,5))max=10;
+  if(def.special==='mainCrit'&&T.dream(m).branch?.id===307202&&T.dream(m).stage>=4)return;
   const stacks=def.fixed||limit(cfg.stacks??(def.legacy?max:1),max),values={};
   for(const [key,v] of Object.entries(base)){
    const raw=Array.isArray(v)?v[rank-1]:v;
@@ -896,6 +906,14 @@ function rules(m,db){
       values[key]=value+def.per[tier]*(stacks-def.offset);
    }else if(cube==='形影相随')values[key]=Math.min(10,value*stacks);
    else values[key]=value*stacks;
+  }
+  if(def.name==='移情 · 附加本源'){
+   const scale=(has(m,3)?.3:.2)*rank/4;
+   values.pureHp=scale*(m.skill==='s0'?(has(m,5)?1300:1000):(has(m,4)?[270,310,350]:[180,220,260])[m.rank-1]);
+  }
+  if(def.name==='雷鸣引擎或极限速度'){
+   values.dmg=(10*m.rank+(has(m,2)?20:0))*rank;
+   values.multBonus=(has(m,2)?600:400)*m.rank*rank;
   }
   if(def.special==='poison')values.multBonus=base.multBonus[rank-1]*(1+(stacks-1)/2);
   if(def.special==='feather'&&stacks>=5){
@@ -909,13 +927,13 @@ function rules(m,db){
   if(cube==='行进的步音'&&def.name.includes('力场'))values.incant=percentages[2]-percentages[1];
   if(def.name==='心相暴击率翻倍')values.crit=db.psychubes[m.cube].stat==='暴击率'?db.psychubes[m.cube].value:0;
   rows.push({id,cube,event:def.event,level:def.level,boost:(def.boost||0)*stacks,shareHP:def.shareHP,sumLife:def.sumLife,poisonAtk:def.poisonAtk,special:def.special,options:def.options,hint:def.hint,byRank:def.byRank,group:def.group||(cube?'cube':'body'),name:def.name,target:def.target||'self',filter:def.filter||'any',
-    intrinsic:def.name==="请进、请进·中毒个数"||def.name==="仪式·附加本源"||['咒语附加本源','附加本源','旧观念 · 防御转本源','獠牙伙伴 · 反击一次'].includes(def.name),
+    intrinsic:def.special==='clay'||def.special==='mercury'||['雷鸣引擎或极限速度','移情 · 附加本源','致命小调 · 目标生命低于 50%','往日怀表 · 削弱、异常或控制','灵犀 · 黑莓唤回术'].includes(def.name)||def.name==="请进、请进·中毒个数"||def.name==="仪式·附加本源"||['咒语附加本源','附加本源','旧观念 · 防御转本源','獠牙伙伴 · 反击一次'].includes(def.name),
     levels:Object.keys(def.portraits||{}).map(Number),on:cfg.on??(def.legacy?def.enabled&&!m.off?.includes(id):!!def.enabled),values,rank,tiers,max,stacks});
  }
  for(const def of body[m.id]||[])push(def);
  if(m.id==='红弩箭'&&db.psychubes[m.cube].stat==='暴击率')push({name:'心相暴击率翻倍',stats:{crit:0},enabled:true});
  for(const skill of db.chars[m.id].skills){
-  const text=skill.desc[Math.min(m.rank,skill.desc.length)-1];
+  const text=skill.desc[Math.min(m.rank,T.rankCount(skill))-1];
   const bonus=text.match(/若目标(当前生命[^，]+|处于【属性削弱】【状态异常】【控制】中)，则额外造成(\d+)%(?:现实|精神)创伤/);
   if(bonus&&m.id!=='柏林以东'){
    const portraits={};

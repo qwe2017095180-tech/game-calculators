@@ -68,18 +68,19 @@ function actions(name,act,cancel='取消',cAct='close'){
 }
 function teamAvatars(team){return team.map(m=>img('character',m.id,'avatar')).join('')}
 const modeName=cfg=>cfg.mode==='team'?'队伍合计':rawChar(cfg.state.team[cfg.slot]).name+' · '+tagSkill(cfg.state.team[cfg.slot],selected(cfg.state.team[cfg.slot]));
+const isDrillSave=cfg=>cfg.savedView!=='calc'&&!!cfg.practice?.actions.length;
 function savedScore(cfg){
- return cfg.practice?.actions.length?Battle.replay(cfg.state,cfg.practice).total:result(cfg).expected;
+ return isDrillSave(cfg)?Battle.replay(cfg.state,cfg.practice).total:result(cfg).expected;
 }
 function saveForm(){
-  popup('保存方案',`<div class="row save-preview"><div class="avatars">${teamAvatars(state().team)}</div><strong>${n(savedScore(current))}</strong></div>
-    <p>记录配队、敌人和打桩牌序。有出牌记录时显示打桩累计期望。方案保存在当前浏览器。</p>
+  popup('保存方案',`<div class="row save-preview"><div class="avatars">${teamAvatars(state().team)}</div><strong>${n(screen==='practice'?drillReplay.total:result().expected)}</strong></div>
+    <p>记录配队、敌人和增益，已有牌序会保留。本次保存的是${screen==='practice'?'打桩累计':esc(modeName(current))}。方案保存在当前浏览器。</p>
     <label class="name-label">方案名称<input type="text" maxlength="38" id="saveName" value="${esc(presetLabel())} · ${saved.length+1}"></label>${actions('保存','commit')}`);
   $('#saveName').select();
 }
 function listSaves(){
   popup('我的方案',`<div class="row margin"><small>仅保存在当前浏览器</small>${btn('import',ico('Upload',15)+'导入','link')}${btn('export',ico('Download',15)+'导出全部','link','',saved.length?'':'disabled')}<input id="file" hidden type="file" accept=".json"></div>
-  ${saved.length?saved.map((obj,i)=>`<div class="saved-item"><div class="row"><h3>${esc(obj.name)}</h3>${btn('delete:'+i,ico('Trash2',16),'icon-btn','删除方案')}</div><div class="row"><div class="avatars">${teamAvatars(obj.config.state.team)}</div><span>${obj.config.practice?.actions.length?"打桩累计":esc(modeName(obj.config))}</span><b>${n(savedScore(obj.config))}</b></div><div class="row">${btn('compare:'+i,'与当前对比','ghost')}${btn('load:'+i,'载入方案','gold')}</div></div>`).join(''):`<div class="empty">${ico('FolderOpen',32)}暂无保存的方案${btn('save','保存当前方案','gold')}</div>`}`,'wide');
+  ${saved.length?saved.map((obj,i)=>`<div class="saved-item"><div class="row"><h3>${esc(obj.name)}</h3>${btn('delete:'+i,ico('Trash2',16),'icon-btn','删除方案')}</div><div class="row"><div class="avatars">${teamAvatars(obj.config.state.team)}</div><span>${isDrillSave(obj.config)?"打桩累计":esc(modeName(obj.config))}</span><b>${n(savedScore(obj.config))}</b></div><div class="row">${btn('compare:'+i,'与当前对比','ghost')}${btn('load:'+i,'载入方案','gold')}</div></div>`).join(''):`<div class="empty">${ico('FolderOpen',32)}暂无保存的方案${btn('save','保存当前方案','gold')}</div>`}`,'wide');
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 async function importPlans(file){
@@ -216,7 +217,7 @@ function skillRows(c,m,book=false){
   const opts=options(m);
   return c.skills.map((s,i)=>{
     const match=opts.find(o=>o.id===s.id||o.name===s.name),chosen=match&&m.skill===match.id;
-    const rows=Array.isArray(s.desc)?s.desc:[s.desc];
+    const rows=Array.isArray(s.desc)?s.desc.slice(0,TurnEffects.rankCount(s)):[s.desc];
     return `<div class="skill-entry"><div class="row"><span class="sigil">${ico(skillGlyph(match||{},i),19)}</span><h4 class="grow">${esc(s.name)}</h4>
     ${match&&!book?btn('choose:'+toId(match.id),chosen?'已选用':'计算','minor '+(chosen?'lit':'')):''}</div>
     ${rows.map((v,j)=>`<p>${rows.length>1?`<b class="subheading">${j+1} 阶</b> `:''}${hl(cleanStr(v))}</p>`).join('')}</div>`
@@ -300,19 +301,30 @@ function details(){
   const content=r.group.map((v,i)=>{
     if(current.mode==='single'&&i!==current.slot)return '';
     const f=v.factors;
+    const count=current.mode==='team'?current.counts[i]:1;
+    const total=E.repeated(v,count);
+    const titles={direct:v.usesHp?'生命换算主段':v.skill.damage+'主段',life:'生命附加段',random:'随机命中段',pure:'附加本源',fixed:'固定与稳态伤害'};
+    const split=E.parts(v,count).filter(a=>a.value||a.key==='event').map(a=>{
+      const pct=total?100*a.value/total:0;
+      const name=a.key==='event'?a.name+' × '+a.count:titles[a.key];
+      return `<div class="part-line"><span>${esc(name)}</span><i><u style="width:${pct}%"></u></i><small>${dp(pct)}%</small><b>${n(a.value)}</b></div>`;
+    }).join('');
     const factors=[['主目标基础值',n(f.raw)],['有效防御',dp(v.defense)],['创伤倍率',dp(f.dmg,4)],['威力倍率',dp(f.might,4)],['灵感倍率',dp(f.afflatus)],['独立增伤倍率',dp(f.final)],['暴击期望倍率',dp(f.crit,4)],['有效暴击率',v.skill.damage==='本源'?'—':dp(v.hit*100)+'%']];
     return `<section class="math">${section(esc(team()[i].id)+' · '+esc(v.skill.name)+(current.mode==='team'?' × '+current.counts[i]:'') )}
       <p>${v.skill.damage}创伤 · ${v.skill.summary||'主目标倍率 '+dp(v.skill.mult,2)+'%'} · ${v.targets.length} 个目标</p>
-      ${v.additions.map(a=>'<p class="extra-result">'+esc(a.name)+' × '+a.count+'　追加期望 +'+n(a.expected)+'</p>').join('')}
+      <div class="part-box"><div><b>期望伤害构成</b><strong>${n(total)}</strong></div>${split||'<p>当前没有伤害贡献</p>'}</div>
+      ${v.postLimit&&count>v.limited?`<p>前 ${v.limited} 次享受限次增益，后 ${count-v.limited} 次按失效后的面板计算。</p>`:''}
+      ${v.targets.some(t=>t.hit!==v.hit)?'<p>主目标和副目标分别计算暴击。下方倍率为主目标数值。</p>':''}
       ${v.notes.map(t=>`<p>${esc(t)}</p>`).join('')}
       <div class="factor-grid">${factors.map(([t,x])=>`<div><small>${t}</small><b>${x}</b></div>`).join('')}</div>
-      <div class="target-row"><span>${v.replacesMain?'主出手未另计':'单次命中'}</span><span>基础值</span><span>追加期望</span><span>期望伤害</span></div>
-      ${v.targets.map((a,j)=>`<div class="target-row"><span>${j?'目标 '+(j+1):'主目标'}</span><b>${n(a.raw)}</b><b>${n(a.fixed+a.pure)}</b><em>${n(a.expected)}</em></div>`).join('')}
+      <div class="target-row"><span>${v.replacesMain?'主出手未另计':'单次命中'}</span><span>基础值</span><span>技能倍率</span><span>期望伤害</span></div>
+      ${v.targets.map((a,j)=>`<div class="target-row"><span>${j?'目标 '+(j+1):'主目标'}</span><b>${n(a.raw)}</b><b>${dp(a.mult,2)}%</b><em>${n(a.expected)}</em></div>`).join('')}
+      ${v.distribution.length>1?`<p>含追加的目标合计　${E.perEnemy(v,count).map((x,j)=>(j?'目标 '+(j+1):'主目标')+' '+n(x)).join('　·　')}</p>`:''}
       <details><summary>已计入的条件效果</summary>${v.effects.filter(x=>x.on).map(x=>`<p>${esc(team()[x.owner].id)} · ${esc(x.name)}　${esc(x.desc)}</p>`).join('')||'<p>无</p>'}</details>
       ${warnings(v)}</section>`
   }).join('');
   popup('计算明细',`<div class="row save-preview"><b>${esc(modeName(current))}</b><strong>${n(r.expected)}</strong></div>
-    <p>各段先扣除有效防御并乘技能倍率，得到基础值。将基础值乘以各项倍率，再加固定伤害和附加本源期望。显示值四舍五入，合计使用未取整值。</p>${content}
+    <p>伤害构成按实际出手次数汇总，独立追加只算一次。下方单次命中表展示原技能各目标的基础值与期望，不含独立追击。将基础值乘以各项倍率，再加固定伤害和附加本源期望。显示值四舍五入，合计使用未取整值。</p>${content}
     <div class="actions">${btn('help','模型说明','ghost')}${btn('close','知道了','gold')}</div>`,'wide');
 }
 function custom(){
@@ -441,6 +453,7 @@ function cleanConfig(value){
  o.enemy.afflatus=elements.includes(t.enemy.afflatus)?t.enemy.afflatus:'无';
  o.enemy.count=int(t.enemy.count,1,5);
  if(value.practice)out.practice=Battle.clean(value.practice,o);
+ if(value.savedView==='calc'||value.savedView==='practice')out.savedView=value.savedView;
  return out;
 }
 const allControls=[0,1,2].flatMap(i=>E.controls(E.preset(i)));
@@ -560,7 +573,7 @@ document.addEventListener('click',e=>{
   case 'save':saveForm();return;
   case 'commit':{
     const name=$('#saveName').value.trim()||presetLabel();
-    saved.unshift({name,config:clone(current),id:uid()});closeModal();
+    saved.unshift({name,config:{...clone(current),savedView:screen==='practice'?'practice':'calc'},id:uid()});closeModal();
     if(storeLocal('.saves',saved))toast('已保存「'+name+'」');
     if(screen==='compare')renderCompare();return;
   }
@@ -568,7 +581,7 @@ document.addEventListener('click',e=>{
   case 'delete':popup('删除方案',`<p>确认删除「${esc(saved[i].name)}」？</p>${actions('删除','remove:'+i,'取消','saved')}`);return;
   case 'remove':saved.splice(i,1);storeLocal('.saves',saved);listSaves();if(screen==='compare')renderCompare();return;
   case 'compare':compare=saved[i].id;storeLocal('.compare',compare);page('compare');return;
-  case 'load':drafts[current.preset]=clone(current);storeLocal('.drafts',drafts);current=clone(saved[i].config);tab=0;saveCurrent();page(current.practice?.actions.length?'practice':'calc');return;
+  case 'load':drafts[current.preset]=clone(current);storeLocal('.drafts',drafts);current=clone(saved[i].config);tab=0;saveCurrent();page(isDrillSave(current)?'practice':'calc');return;
   case 'import':$('#file').click();return;
   case 'export':exportSaved();return;
   default:buffAction(a,x,y);return;

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10121c">
+<title>星轨演算 · 星穹铁道配队伤害计算器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffdc97' d='M20 0 Q22 18 40 20 Q22 22 20 40 Q18 22 0 20 Q18 18 20 0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="galaxy" aria-hidden="true"></div>
+<header><div class="wrap navbar">
+<div class="brand"><svg viewBox="0 0 54 48" width="48" height="46" aria-hidden="true">
+<defs><linearGradient id="shine" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#fff4d6"/><stop offset="1" stop-color="#ecb566"/></linearGradient></defs>
+<g fill="url(#shine)"><path d="M28 0c.2 16 3.8 20 19 22-16 2.5-19.6 8-22.5 25C24 30 20 25.5 6 24 22 21.5 24.8 18 28 0Z"/><path d="M39 6.3C9-1-19 53 21 40c15-5 40-33 26-35-2.3-.4-7 .2-13 3.8 17-6.6 17 2-5 19.2-20 15.6-25 9-20 0C15 13 28 6 39 6.3Z"/><path d="M42 29l1.6 5L49 36l-5.4 1.2L42 43l-1.6-5.8L35 36l5.4-2Z"/></g><path fill="#292335" d="M27 15l2.4 7-3.8 9-2.1-7z"/></svg>星轨演算</div>
+<nav id="nav"></nav>
+<div class="tools" id="tools"></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap"><span>星轨演算　·　《崩坏：星穹铁道》非官方配队工具</span><button data-a="help">数据来源与计算说明</button></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="notify" role="status"></div>
+<script src="data.js"></script>
+<script src="format.js"></script>
+<script src="hsr.js"></script>
+<script src="app.js"></script>
+</body></html>
